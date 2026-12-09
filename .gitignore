@@ -47,7 +47,9 @@ sftp-config.json
 /images/tmp
 /maintenance/.mweval_history
 /maintenance/.mwsql_history
-/LocalSettings.php
+/LocalSettings*.php
+!/LocalSettings.php
+/server-address.md
 /includes/PlatformSettings.php
 
 # Building & testing
