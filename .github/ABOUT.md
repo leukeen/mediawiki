@@ -1,5 +1,8 @@
 # `.github` 目录说明
 
+> 本文件刻意不叫 README.md。GitHub 的仓库首页 README 查找顺序是 `.github/` → 根目录 → `docs/`，
+> 若命名为 README.md 会顶掉根目录真正的 README，故改名为 ABOUT.md。
+
 本目录内的 issue 表单、PR 模板、自动指派工作流与 Copilot 指令，**改编自**
 [TopRealm/MediaWiki](https://github.com/TopRealm/MediaWiki) 的 `.github` 目录
 （分支 `1.47-ysarchives`），沿用其 GPL-2.0-or-later 许可使用，非原创设计。
