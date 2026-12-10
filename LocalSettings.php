@@ -126,16 +126,10 @@ $wgDiff3 = "";
 # The following permissions were set based on your choice in the installer
 $wgGroupPermissions["*"]["edit"] = false;
 
-## Default skin: you can change the default skin. Use the internal symbolic
-// names, e.g. 'vector' or 'monobook':
-$wgDefaultSkin = "vector";
-
-// Enabled skins.
-// The following skins were automatically enabled:
-wfLoadSkin( 'MinervaNeue' );
-wfLoadSkin( 'MonoBook' );
-wfLoadSkin( 'Timeless' );
-wfLoadSkin( 'Vector' );
+// 皮肤只启用 Citizen（skins/Citizen 子模块），默认皮肤在文件末尾设置。
+// 安装器生成的 MinervaNeue / MonoBook / Timeless / Vector 已移除：
+// 这四个目录作为子模块存在但部署时不检出，保留加载语句会直接抛
+// "The XXX skin cannot be loaded"，连 maintenance 脚本都跑不起来。
 
 
 // 扩展已外置到站点根目录之外，启用清单集中在扩展仓库的 LoadExtensions.php
@@ -171,4 +165,13 @@ if ( is_file( $wgExtensionDirectory . "/LoadExtensions.php" ) ) {
 // $wgDefaultSkin 用 skin.json 里的机器名小写 citizen，不是类名 Citizen。
 wfLoadSkin( 'Citizen' );
 $wgDefaultSkin = 'citizen';
+
+// ── 短链接：条目落在站点根，形如 /首页?action=edit ──
+// 只决定「链接长什么样」，能否访问由 nginx 决定，两边必须配套。
+// nginx 侧规则见站点配置：@mw 把未命中真实文件的路径交给 index.php?title=$1。
+$wgArticlePath          = "/$1";
+$wgRestPath             = "$wgScriptPath/rest.php";
+$wgMainPageIsDomainRoot = true;   // 裸域名直接渲染首页，不做 301
+$wgActionPaths          = [];     // 置空，避免生成 /edit/标题 这类占前缀的地址
+$wgCacheEpoch           = '20261210000000';   // 改版后强刷浏览器与 CDN 缓存
 
