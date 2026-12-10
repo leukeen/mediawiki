@@ -173,6 +173,45 @@ $wgDefaultSkin = 'citizen';
 $wgArticlePath          = "/$1";
 $wgRestPath             = "$wgScriptPath/rest.php";
 $wgMainPageIsDomainRoot = true;   // 裸域名直接渲染首页，不做 301
-$wgActionPaths          = [];     // 置空，避免生成 /edit/标题 这类占前缀的地址
+
+// 语言变体链接也落在根路径：/首页?variant=zh-hk
+// 生成端即短，不靠跳转；仅当查询串恰好只剩 variant= 时才生效（Title.php:2258）
+$wgVariantArticlePath   = '/$1?variant=$2';
+
+// 动作链接同落根路径：/首页?action=edit
+// 必须用 $wgArticlePath 拼接，写死 '/wiki/$1' 会在 ArticlePath 变更后错位（旧站踩过）
+// 清单对齐 Miraheze 的 14 项，刻意不含 raw 与 credits
+$wgActionPaths = [];
+$wgActionPaths['view'] = $wgArticlePath;
+$lfcwikiCommonActions  = [
+	'delete', 'edit', 'history', 'info', 'markpatrolled', 'protect',
+	'purge', 'render', 'revert', 'rollback', 'submit', 'unprotect',
+	'unwatch', 'watch',
+];
+foreach ( $lfcwikiCommonActions as $lfcwikiAction ) {
+	$wgActionPaths[$lfcwikiAction] = $wgArticlePath . '?action=' . $lfcwikiAction;
+}
+unset( $lfcwikiCommonActions, $lfcwikiAction );
+
+// 差异链接（diff / oldid / rcid）也落在根路径：/首页?diff=prev&oldid=12
+// MediaWiki 没有对应配置项，只能在生成端改写字符串。
+// 只处理已回退成 "$wgScript?title=..." 的地址，且必须带 diff/oldid/rcid 之一，
+// 其余一律原样放行，避免碰到登录、搜索等依赖脚本路径的链接。
+$wgHooks['GetLocalURL'][] = static function ( $title, &$url, $query ) {
+	global $wgArticlePath, $wgScript;
+
+	if ( $query === '' || !str_starts_with( $url, $wgScript . '?title=' ) ) {
+		return true;
+	}
+	if ( !preg_match( '/(^|&)(diff|oldid|rcid)=/', $query ) ) {
+		return true;
+	}
+
+	$dbkey = wfUrlencode( $title->getPrefixedDBkey() );
+	$url = str_replace( '$1', $dbkey, $wgArticlePath ) . '?' . $query;
+
+	return true;
+};
+
 $wgCacheEpoch           = '20261210000000';   // 改版后强刷浏览器与 CDN 缓存
 
