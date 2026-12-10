@@ -156,10 +156,10 @@ if ( is_file( $wgExtensionDirectory . "/LoadExtensions.php" ) ) {
 		'PdfHandler', 'Poem', 'ReplaceText', 'Scribunto', 'SecureLinkFixer',
 		'SpamBlacklist', 'TemplateData', 'TemplateStyles', 'TextExtracts', 'Thanks',
 		'TitleBlacklist', 'VisualEditor', 'WikiEditor',
-	] as $leukeenExtension ) {
-		wfLoadExtension( $leukeenExtension );
+	] as $lfcwikiExtension ) {
+		wfLoadExtension( $lfcwikiExtension );
 	}
-	unset( $leukeenExtension );
+	unset( $lfcwikiExtension );
 }
 
 
