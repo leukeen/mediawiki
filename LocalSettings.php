@@ -31,7 +31,7 @@ $wgMetaNamespace = "晽方手册_Wiki";
 // For more information on customizing the URLs
 // (like /w/index.php/Page_title to /wiki/Page_title) please see:
 // https://www.mediawiki.org/wiki/Manual:Short_URL
-$wgScriptPath = "/wiki";
+$wgScriptPath = "/w";
 
 // The protocol and server name to use in fully-qualified URLs
 $wgServer = "http://wiki.s4.pw";
@@ -138,43 +138,29 @@ wfLoadSkin( 'Timeless' );
 wfLoadSkin( 'Vector' );
 
 
-// Enabled extensions. Most of the extensions are enabled by adding
-// wfLoadExtension( 'ExtensionName' );
-// to LocalSettings.php. Check specific extension documentation for more details.
-// The following extensions were automatically enabled:
-wfLoadExtension( 'AbuseFilter' );
-wfLoadExtension( 'CategoryTree' );
-wfLoadExtension( 'CheckUser' );
-wfLoadExtension( 'Cite' );
-wfLoadExtension( 'CiteThisPage' );
-wfLoadExtension( 'CodeMirror' );
-wfLoadExtension( 'ConfirmEdit' );
-wfLoadExtension( 'DiscussionTools' );
-wfLoadExtension( 'Echo' );
-wfLoadExtension( 'Gadgets' );
-wfLoadExtension( 'ImageMap' );
-wfLoadExtension( 'InputBox' );
-wfLoadExtension( 'Linter' );
-wfLoadExtension( 'LoginNotify' );
-wfLoadExtension( 'Math' );
-wfLoadExtension( 'MultimediaViewer' );
-wfLoadExtension( 'Nuke' );
-wfLoadExtension( 'OATHAuth' );
-wfLoadExtension( 'PageImages' );
-wfLoadExtension( 'ParserFunctions' );
-wfLoadExtension( 'PdfHandler' );
-wfLoadExtension( 'Poem' );
-wfLoadExtension( 'ReplaceText' );
-wfLoadExtension( 'Scribunto' );
-wfLoadExtension( 'SecureLinkFixer' );
-wfLoadExtension( 'SpamBlacklist' );
-wfLoadExtension( 'TemplateData' );
-wfLoadExtension( 'TemplateStyles' );
-wfLoadExtension( 'TextExtracts' );
-wfLoadExtension( 'Thanks' );
-wfLoadExtension( 'TitleBlacklist' );
-wfLoadExtension( 'VisualEditor' );
-wfLoadExtension( 'WikiEditor' );
+// 扩展已外置到站点根目录之外，启用清单集中在扩展仓库的 LoadExtensions.php
+// 扩展仓库：leukeen/extensions（分支 1.47-leukeen）
+// 部署步骤：见扩展仓库 docs/部署-扩展外置.md
+$wgExtensionDirectory = "/www/wwwroot/mw-utils/Leukeen-Extensions";
+if ( is_file( $wgExtensionDirectory . "/LoadExtensions.php" ) ) {
+	require_once $wgExtensionDirectory . "/LoadExtensions.php";
+} else {
+	// 迁移过渡：外置目录尚未部署时，退回站点内的 w/extensions 逐条加载。
+	// 部署完成后本分支可删除，见部署文档第 5 步。
+	$wgExtensionDirectory = __DIR__ . "/extensions";
+	foreach ( [
+		'AbuseFilter', 'CategoryTree', 'CheckUser', 'Cite', 'CiteThisPage',
+		'CodeMirror', 'ConfirmEdit', 'DiscussionTools', 'Echo', 'Gadgets',
+		'ImageMap', 'InputBox', 'Linter', 'LoginNotify', 'Math',
+		'MultimediaViewer', 'Nuke', 'OATHAuth', 'PageImages', 'ParserFunctions',
+		'PdfHandler', 'Poem', 'ReplaceText', 'Scribunto', 'SecureLinkFixer',
+		'SpamBlacklist', 'TemplateData', 'TemplateStyles', 'TextExtracts', 'Thanks',
+		'TitleBlacklist', 'VisualEditor', 'WikiEditor',
+	] as $leukeenExtension ) {
+		wfLoadExtension( $leukeenExtension );
+	}
+	unset( $leukeenExtension );
+}
 
 
 // End of automatically generated settings.
