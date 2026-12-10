@@ -227,5 +227,20 @@ $wgCirrusSearchClusters = [
 	],
 ];
 
+// 中文分词：CirrusSearch 的 chinese 分支要求 analysis-stconvert + analysis-smartcn
+// 双插件同时在场（AnalysisConfigBuilder::searchLanguageAnalyzersFromPlugins），
+// 而 OpenSearch 官方仓库没有 stconvert，中文因此退回 standard 分词器、一字一 token。
+// 这里直接覆盖 text / text_search 两个 analyzer，用 smartcn_tokenizer 分词，
+// 只放弃繁简转换（t2s）。
+$wgHooks['CirrusSearchAnalysisConfig'][] = static function ( array &$config ) {
+	$zh = [
+		'type'      => 'custom',
+		'tokenizer' => 'smartcn_tokenizer',
+		'filter'    => [ 'lowercase' ],
+	];
+	$config['analyzer']['text']        = $zh;
+	$config['analyzer']['text_search'] = $zh;
+};
+
 $wgCacheEpoch           = '20261210000000';   // 改版后强刷浏览器与 CDN 缓存
 
