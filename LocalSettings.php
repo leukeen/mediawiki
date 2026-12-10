@@ -213,5 +213,12 @@ $wgHooks['GetLocalURL'][] = static function ( $title, &$url, $query ) {
 	return true;
 };
 
+// ── 搜索：CirrusSearch（OpenSearch 3.x，本机 Docker） ──
+// 扩展本体在 LoadExtensions.php 末尾加载，顺序 Elastica → CirrusSearch → AdvancedSearch。
+// 这一行只负责把搜索请求从核心 SQL 后端切走，必须写在扩展加载之后。
+// 搜索引擎只监听 127.0.0.1:9200，不对外开放。
+$wgSearchType           = 'CirrusSearch';
+$wgCirrusSearchServers  = [ '127.0.0.1:9200' ];
+
 $wgCacheEpoch           = '20261210000000';   // 改版后强刷浏览器与 CDN 缓存
 
