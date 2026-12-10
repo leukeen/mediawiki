@@ -139,7 +139,7 @@ wfLoadSkin( 'Vector' );
 
 
 // 扩展已外置到站点根目录之外，启用清单集中在扩展仓库的 LoadExtensions.php
-// 扩展仓库：leukeen/extensions（分支 1.47-leukeen）
+// 扩展仓库：leukeen/lfcwiki-Extensions（分支 1.47-leukeen）
 // 部署步骤：见扩展仓库 docs/部署-扩展外置.md
 $wgExtensionDirectory = "/www/wwwroot/mw-utils/Leukeen-Extensions";
 if ( is_file( $wgExtensionDirectory . "/LoadExtensions.php" ) ) {
