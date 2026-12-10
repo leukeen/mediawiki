@@ -217,8 +217,15 @@ $wgHooks['GetLocalURL'][] = static function ( $title, &$url, $query ) {
 // 扩展本体在 LoadExtensions.php 末尾加载，顺序 Elastica → CirrusSearch → AdvancedSearch。
 // 这一行只负责把搜索请求从核心 SQL 后端切走，必须写在扩展加载之后。
 // 搜索引擎只监听 127.0.0.1:9200，不对外开放。
+// 必须用 $wgCirrusSearchClusters 且 host / port 分开写：
+// $wgCirrusSearchServers 一旦存在就切到 easy mode，字符串条目会被当成纯 host，
+// 端口再默认补 9200，于是 127.0.0.1:9200:9200 变成 Malformed URL。
 $wgSearchType           = 'CirrusSearch';
-$wgCirrusSearchServers  = [ '127.0.0.1:9200' ];
+$wgCirrusSearchClusters = [
+	'default' => [
+		[ 'host' => '127.0.0.1', 'port' => 9200 ],
+	],
+];
 
 $wgCacheEpoch           = '20261210000000';   // 改版后强刷浏览器与 CDN 缓存
 
