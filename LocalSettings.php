@@ -34,7 +34,8 @@ $wgMetaNamespace = "晽方手册_Wiki";
 $wgScriptPath = "/w";
 
 // The protocol and server name to use in fully-qualified URLs
-$wgServer = "http://wiki.s4.pw";
+// 部署到别的域名时改这一行即可，其余配置与站点无关
+$wgServer = "http://test.wiki.leukeen.com";
 
 // The URL path to static resources (images, scripts, etc.)
 $wgResourceBasePath = $wgScriptPath;
