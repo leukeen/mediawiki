@@ -1,5 +1,10 @@
 # 晽方手册 Wiki MediaWiki · Copilot 指令
 
+> 本文件改编自 [TopRealm/MediaWiki](https://github.com/TopRealm/MediaWiki) 的
+> `.github/copilot-instructions.md`（分支 `1.47-ysarchives`），沿用其 GPL-2.0-or-later 许可。
+> 本站适配：人名、仓库链接、站点名称、密钥路径已改为 leukeen / 晽方手册；
+> 与上游项目自有仓库相关的内容已移除。
+
 `wikimedia/mediawiki` 下游分支，站点 wiki.leukeen.com。上游代码占绝大多数，本地定制只是薄薄一层：**默认尊重上游，改动小而准**。
 
 ## 提交署名
@@ -52,10 +57,10 @@
 
 ## 验证
 
-按改动范围选最小命令：`php -l <file>`、`composer lint`、`composer phpcs`、
-`composer phpunit:unit`、`composer phan`、`npm run lint`（含 banana i18n 检查）、`npm run jest`。
+按改动范围选最小命令：`php -l <file>`（语法）、`composer lint`（格式）、
+`composer phpcs`（代码风格，需服务器上的 vendor）、`npm run lint`（需 node_modules）。
 
-- phpunit 入口已变：配置由 `composer phpunit:config` 从 `phpunit.xml.template` 生成，没有 `phpunit.xml.dist`
+- 单元测试与静态分析（phpunit / phan / jest）本地依赖不全，跑不起来，不要在本地强推
 - 跑不动就说清缺什么（vendor / PHP 扩展 / composer），**别把语法检查通过说成测试通过**
 
 ## 环境
