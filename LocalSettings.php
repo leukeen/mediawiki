@@ -166,3 +166,9 @@ if ( is_file( $wgExtensionDirectory . "/LoadExtensions.php" ) ) {
 // End of automatically generated settings.
 // Add more configuration options below.
 
+// Citizen 皮肤（自建 fork，位于 skins/Citizen 子模块）
+// 必须放在扩展之后加载：BetaFeatures、SandboxLink 等扩展依赖皮肤注册晚于自身。
+// $wgDefaultSkin 用 skin.json 里的机器名小写 citizen，不是类名 Citizen。
+wfLoadSkin( 'Citizen' );
+$wgDefaultSkin = 'citizen';
+
