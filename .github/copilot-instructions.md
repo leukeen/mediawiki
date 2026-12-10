@@ -45,14 +45,10 @@
   `SecretKeys.php` 提供 `$wgSecretKey/$wgUpgradeKey`）
 - 密钥不入库，真值只存在服务器 `/www/wwwroot/mw-utils/` 与本地备份，永不写进仓库
 
-## 依赖与已弃用仓库
+## 依赖
 
 - vendor **由服务器对 core/extensions/skins 跑 composer 生成**
   （`composer-merge-plugin` + `composer.local.json`），不是独立仓库，不要提议同步 vendor 镜像
-- 已归档仓库不再纳入任何 issue 或工作：`mediawiki-vendor`、`MediaWiki-Patchset`、
-  `IndexNow-AutoSubmit`、`AISEOMeta`、`InterfaceCodes`、`Twinkle`、`oa-web-render`
-- **归档仓库 ≠ 功能弃用**：如 Twinkle 小工具仍在 `YsArchives-Gadgets` 维护，
-  判断前先确认功能是否还在用
 
 ## 验证
 

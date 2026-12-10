@@ -2,7 +2,8 @@ addReviewers: true
 
 addAssignees: false
 
-numberOfReviewers: 0
+numberOfReviewers: 2
 
 reviewers:
   - 04fromLF
+  - MCheping8108
