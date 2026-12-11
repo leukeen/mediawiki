@@ -35,7 +35,7 @@ $wgScriptPath = "/w";
 
 // The protocol and server name to use in fully-qualified URLs
 // 部署到别的域名时改这一行即可，其余配置与站点无关
-$wgServer = "http://test.wiki.leukeen.com";
+$wgServer = "https://test.wiki.leukeen.com";
 
 // The URL path to static resources (images, scripts, etc.)
 $wgResourceBasePath = $wgScriptPath;
