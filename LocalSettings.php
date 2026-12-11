@@ -127,9 +127,8 @@ $wgDiff3 = "";
 # The following permissions were set based on your choice in the installer
 $wgGroupPermissions["*"]["edit"] = false;
 
-// 皮肤只启用 Citizen（skins/Citizen 子模块），默认皮肤在文件末尾设置。
-// 安装器生成的 MinervaNeue / MonoBook / Timeless / Vector 已移除：
-// 这四个目录作为子模块存在但部署时不检出，保留加载语句会直接抛
+// 皮肤：五个全部注册，Citizen 为默认，其余四个供用户在偏好设置里切换。
+// 四个官方皮肤目录是子模块，部署时必须已检出，否则加载会抛
 // "The XXX skin cannot be loaded"，连 maintenance 脚本都跑不起来。
 
 
@@ -161,10 +160,14 @@ if ( is_file( $wgExtensionDirectory . "/LoadExtensions.php" ) ) {
 // End of automatically generated settings.
 // Add more configuration options below.
 
-// Citizen 皮肤（自建 fork，位于 skins/Citizen 子模块）
+// 皮肤注册（Citizen 为自建 fork，位于 skins/Citizen 子模块）
 // 必须放在扩展之后加载：BetaFeatures、SandboxLink 等扩展依赖皮肤注册晚于自身。
 // $wgDefaultSkin 用 skin.json 里的机器名小写 citizen，不是类名 Citizen。
 wfLoadSkin( 'Citizen' );
+wfLoadSkin( 'MinervaNeue' );
+wfLoadSkin( 'MonoBook' );
+wfLoadSkin( 'Timeless' );
+wfLoadSkin( 'Vector' );
 $wgDefaultSkin = 'citizen';
 
 // ── 短链接：条目落在站点根，形如 /首页?action=edit ──
