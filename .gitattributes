@@ -15,3 +15,6 @@ vendor/pear/net_smtp/README.rst export-ignore
 phpunit.xml.template export-ignore
 DEVELOPERS.md export-ignore
 docker-compose.yml export-ignore
+
+# deploy/ 是服务器真实目录结构的镜像，按原样入库，不做行尾转换
+deploy/** -text

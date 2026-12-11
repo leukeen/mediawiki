@@ -1,0 +1,23 @@
+# 晽方手册 Wiki · robots.txt
+# 真源在仓库 deploy/robots.txt，部署时复制到站点根：
+#   cp deploy/robots.txt /www/wwwroot/test.wiki.leukeen.com/robots.txt
+#
+# 注意：这个文件必须放在站点根（与 w/ 同级），不能放进 w/。
+# 放在站点根时 nginx 的 try_files $uri 会命中真实文件直接返回；
+# 不存在时会落到 @mw 交给 MediaWiki 当页面标题处理，结果是 301 之后 404。
+
+User-agent: *
+# 脚本目录：MediaWiki 入口、load.php、api.php 都在这，抓取无意义
+Disallow: /w/
+# 特殊页面：登录、最近更改、上传、导出等
+Disallow: /Special:
+# 带 action 的地址：编辑、历史、原始 wikitext（action=raw）
+Disallow: /*?action=
+# 版本对比：同一内容的大量近似 URL
+Disallow: /*?diff=
+Disallow: /*?oldid=
+# 站内搜索结果页
+Disallow: /*?search=
+
+# 正文允许抓取
+Allow: /
