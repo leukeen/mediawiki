@@ -170,6 +170,10 @@ wfLoadSkin( 'Timeless' );
 wfLoadSkin( 'Vector' );
 $wgDefaultSkin = 'citizen';
 
+// 移动端头部位置：top 把头部放回页面顶部，bottom 是 skin 默认的底部工具条。
+// 沿用旧站配置，手机和桌面用同一套顶部导航；非法值会被 skin 回退成 bottom。
+$wgCitizenHeaderPositionMobile = 'top';
+
 // ── 短链接：条目落在站点根，形如 /首页?action=edit ──
 // 只决定「链接长什么样」，能否访问由 nginx 决定，两边必须配套。
 // nginx 侧规则见站点配置：@mw 把未命中真实文件的路径交给 index.php?title=$1。
