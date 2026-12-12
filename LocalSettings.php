@@ -296,7 +296,7 @@ $wgPopupsHideOptInOnPreferencesPage = true;
 
 // 相关条目（RelatedArticles）：卡片只在白名单皮肤里渲染，
 // 默认只有 minerva / vector / timeless，本站默认皮肤是 citizen，必须显式加进来。
-$wgRelatedArticlesFooterAllowedSkins = [ 'citizen', 'vector', 'minerva' ];
+$wgRelatedArticlesFooterAllowedSkins = [ 'citizen', 'vector', 'vector-2022', 'minerva' ];
 $wgRelatedArticlesUseCirrusSearch     = true;  // 已跑 CirrusSearch，不用 SQL 兜底
 $wgRelatedArticlesOnlyUseCirrusSearch = true;
 $wgRelatedArticlesCardLimit           = 3;
@@ -322,3 +322,25 @@ $wgSoftRedirectorIndicateLinks = true;
 
 // 简短描述（ShortDescription）：标题下方显示 tagline，同时供搜索卡片使用
 $wgShortDescriptionEnableTagline = true;
+
+// 刷新缓存（Purge）：扩展 2.0.0 注册的是 MW 1.35 之前的老钩子名 SkinTemplateNavigation，
+// 1.47 只剩 SkinTemplateNavigation::Universal，钩子不触发，所以菜单里一直没有入口。
+// 这里按同一语义补链接，并挂上扩展自带的 ext.purge.js——它走 api.php POST 后 reload，
+// 避免 GET action=purge 落进 OOUI 确认表单。扩展代码不动。
+$wgHooks['SkinTemplateNavigation::Universal'][] = static function ( $skinTemplate, &$links ) {
+	$title = $skinTemplate->getRelevantTitle();
+	if ( $title->getNamespace() === NS_SPECIAL ) {
+		return;
+	}
+	if ( !$skinTemplate->getAuthority()->isAllowed( 'purge' ) ) {
+		return;
+	}
+	$links['actions']['purge'] = [
+		'text' => wfMessage( 'purge' )->text(),
+		'href' => $title->getLocalUrl( 'action=purge' ),
+	];
+	$skinTemplate->getOutput()->addModules( 'ext.purge' );
+};
+
+// 允许行政员编辑 Special:Interwiki 的跨 wiki 前缀表
+$wgGroupPermissions['bureaucrat']['interwiki'] = true;
