@@ -309,7 +309,7 @@ $wgUrlShortenerEnableSidebar = true;   // 侧栏「获取短链接」
 $wgUrlShortenerEnableQrCode  = true;
 
 // 双栏编辑冲突（TwoColConflict）：默认登记为 Beta 功能，关掉门控让所有人直接用到
-$wgTwoColConflictBetaFeature = false;
+$wgTwoColConflictBetaFeature = true;
 
 // 贡献分数（ContributionScores）：Special:ContributionScores 展示 7 天 / 30 天两个榜单
 $wgContribScoreReports              = [ [ 7, 10 ], [ 30, 10 ] ];
