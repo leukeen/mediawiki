@@ -119,7 +119,7 @@ $wgAuthenticationTokenVersion = "1";
 $wgRightsPage = ""; # Set to the title of a wiki page that describes your license/copyright
 $wgRightsUrl = "https://creativecommons.org/licenses/by-sa/4.0/";
 $wgRightsText = "知识共享署名-相同方式共享";
-$wgRightsIcon = "$wgResourceBasePath/resources/assets/licenses/cc-by-sa.png";
+$wgRightsIcon = "$wgResourceBasePath/resources/assets/cc-by-sa.svg";
 
 // Path to the GNU diff3 utility. Used for conflict resolution.
 $wgDiff3 = "";
