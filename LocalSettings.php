@@ -87,6 +87,10 @@ $wgEnableUploads = true;
 // InstantCommons allows wiki to use images from https://commons.wikimedia.org
 $wgUseInstantCommons = false;
 
+// 上传文件存到站点根的 images/（与 w/ 平级），不让用户数据落进 Git 工作区
+$wgUploadDirectory = "/www/wwwroot/test.wiki.leukeen.com/images";
+$wgUploadPath = "/images";
+
 // Periodically send a pingback to https://www.mediawiki.org/ with basic data
 // about this MediaWiki instance. The Wikimedia Foundation shares this data
 // with MediaWiki developers to help guide future development efforts.
