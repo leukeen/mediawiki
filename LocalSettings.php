@@ -174,6 +174,11 @@ $wgDefaultSkin = 'citizen';
 // 沿用旧站配置，手机和桌面用同一套顶部导航；非法值会被 skin 回退成 bottom。
 $wgCitizenHeaderPositionMobile = 'top';
 
+// 分类排序：核心自带的 PinyinCollation（1.46+），pinyin-<locale> 形式。
+// 依赖 PHP intl 扩展与 ICU 的 zh 排序数据；比裸 uca-zh@collation=pinyin 多做了
+// 一层分桶，让拉丁字母开头的条目和拼音同字母的中文条目排进同一段。
+$wgCategoryCollation = 'pinyin-zh';
+
 // ── 短链接：条目落在站点根，形如 /首页?action=edit ──
 // 只决定「链接长什么样」，能否访问由 nginx 决定，两边必须配套。
 // nginx 侧规则见站点配置：@mw 把未命中真实文件的路径交给 index.php?title=$1。
