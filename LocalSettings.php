@@ -287,3 +287,40 @@ $wgScribuntoEngineConf['luasandbox']['memoryLimit'] = 52428800;
 // 在 LoadExtensions.php 的 S 段加载。自带 pygments 2.21.0，需要 python3 与 proc_open
 // （proc_open 未在 disable_functions 内，ability-shell 检查通过）
 
+// ── 2026-12-12 第二批扩展的站点级配置 ──
+// 扩展本体已按 Special:Version 分栏登记在 LoadExtensions.php（第七、八段）。
+// 这一段只放「不配就不好用」的开关，默认值已经合适的（RevisionSlider、Purge、
+// TemplateWizard、SandboxLink、BetaFeatures）不重复写。
+
+// 悬停预览（Popups）：摘要与主图分别来自 TextExtracts 与 PageImages，两者已在第五段。
+// 隐藏偏好页里的开关，等于装完即对所有人生效；想关的人仍可在偏好里找到。
+$wgPopupsHideOptInOnPreferencesPage = true;
+
+// 相关条目（RelatedArticles）：卡片只在白名单皮肤里渲染，
+// 默认只有 minerva / vector / timeless，本站默认皮肤是 citizen，必须显式加进来。
+$wgRelatedArticlesFooterAllowedSkins = [ 'citizen', 'vector', 'minerva', 'timeless', 'monobook' ];
+$wgRelatedArticlesUseCirrusSearch     = true;  // 已跑 CirrusSearch，不用 SQL 兜底
+$wgRelatedArticlesOnlyUseCirrusSearch = true;
+$wgRelatedArticlesCardLimit           = 3;
+
+// 短链接（UrlShortener）：/r/xxxx → Special:UrlRedirect/xxxx
+// 短码字符集由扩展自带（UrlShortenerIdSet 去掉了 0O1lI 等易混字符），随机生成，无需配置。
+// 域名白名单留 false 时自动取 $wgServer；nginx 侧需把 /r/ 重写进 index.php。
+$wgUrlShortenerTemplate     = '/r/$1';
+$wgUrlShortenerEnableSidebar = true;   // 侧栏「获取短链接」
+$wgUrlShortenerEnableQrCode  = true;
+
+// 双栏编辑冲突（TwoColConflict）：默认登记为 Beta 功能，关掉门控让所有人直接用到
+$wgTwoColConflictBetaFeature = false;
+
+// 贡献分数（ContributionScores）：Special:ContributionScores 展示 7 天 / 30 天两个榜单
+$wgContribScoreReports              = [ [ 7, 10 ], [ 30, 10 ] ];
+$wgContribScoreIgnoreBots           = true;
+$wgContribScoreIgnoreBlockedUsers   = true;
+
+// 消歧义（Disambiguator）与软重定向（SoftRedirector）：入链加虚线提示，避免读者点错
+$wgDisambiguatorIndicateLinks  = true;
+$wgSoftRedirectorIndicateLinks = true;
+
+// 简短描述（ShortDescription）：标题下方显示 tagline，同时供搜索卡片使用
+$wgShortDescriptionEnableTagline = true;
