@@ -61,7 +61,7 @@ $wgEmailAuthentication = true;
 
 // Database settings
 // 数据库凭据 $wgDBtype/$wgDBserver/$wgDBname/$wgDBuser/$wgDBpassword 存放于站点根目录外，不入 Git 仓库
-require_once "/www/wwwroot/mw-utils/DBPassword.php";
+require_once "/www/wwwroot/mw-utils/lfcwiki-Settings/DBPassword.php";
 
 # MySQL specific settings
 $wgDBprefix = "mw_";
@@ -104,7 +104,7 @@ $wgLocaltimezone = "PRC";
 $wgCacheDirectory = "$IP/cache";
 
 // 站点密钥 $wgSecretKey 存放于站点根目录外，不入 Git 仓库
-require_once "/www/wwwroot/mw-utils/SecretKeys.php";
+require_once "/www/wwwroot/mw-utils/lfcwiki-Settings/SecretKeys.php";
 
 // Changing this will log out all existing sessions.
 $wgAuthenticationTokenVersion = "1";
