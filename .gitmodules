@@ -2,14 +2,6 @@
 	path = skins/MinervaNeue
 	url = https://gerrit.wikimedia.org/r/mediawiki/skins/MinervaNeue
 	branch = REL1_47
-[submodule "skins/MonoBook"]
-	path = skins/MonoBook
-	url = https://gerrit.wikimedia.org/r/mediawiki/skins/MonoBook
-	branch = REL1_47
-[submodule "skins/Timeless"]
-	path = skins/Timeless
-	url = https://gerrit.wikimedia.org/r/mediawiki/skins/Timeless
-	branch = REL1_47
 [submodule "skins/Vector"]
 	path = skins/Vector
 	url = https://gerrit.wikimedia.org/r/mediawiki/skins/Vector

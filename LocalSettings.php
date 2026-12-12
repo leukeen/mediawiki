@@ -185,8 +185,6 @@ if ( is_file( $wgExtensionDirectory . "/LoadExtensions.php" ) ) {
 // $wgDefaultSkin 用 skin.json 里的机器名小写 citizen，不是类名 Citizen。
 wfLoadSkin( 'Citizen' );
 wfLoadSkin( 'MinervaNeue' );
-wfLoadSkin( 'MonoBook' );
-wfLoadSkin( 'Timeless' );
 wfLoadSkin( 'Vector' );
 $wgDefaultSkin = 'citizen';
 
@@ -298,7 +296,7 @@ $wgPopupsHideOptInOnPreferencesPage = true;
 
 // 相关条目（RelatedArticles）：卡片只在白名单皮肤里渲染，
 // 默认只有 minerva / vector / timeless，本站默认皮肤是 citizen，必须显式加进来。
-$wgRelatedArticlesFooterAllowedSkins = [ 'citizen', 'vector', 'minerva', 'timeless', 'monobook' ];
+$wgRelatedArticlesFooterAllowedSkins = [ 'citizen', 'vector', 'minerva' ];
 $wgRelatedArticlesUseCirrusSearch     = true;  // 已跑 CirrusSearch，不用 SQL 兜底
 $wgRelatedArticlesOnlyUseCirrusSearch = true;
 $wgRelatedArticlesCardLimit           = 3;
