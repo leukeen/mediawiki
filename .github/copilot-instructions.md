@@ -9,8 +9,10 @@
 
 ## 提交署名
 
-禁止笼统写 `Co-authored-by: Copilot`，必须写本次**实际调用的模型**。
-
+- **作者固定为 `04fromLF <linshu04@outlook.com>`**。在服务器上直接 commit 前，先确认
+  `git config --global user.name` / `user.email` 已配置，否则提交会写成
+  `root@<主机名>.local`，推到 GitHub 后作者栏多出一个 `root`
+- 禁止笼统写 `Co-authored-by: Copilot`，必须写本次**实际调用的模型**。
 - 取运行时模型标识，去掉端点前缀：`阿里云按量阿孙/qwen4-max` → `qwen4-max`
 - 中途换过模型，则同行列出全部实际产出者
 - 格式 `Co-authored-by: <模型名> <noreply@厂商域名>`，例如
@@ -49,11 +51,31 @@
   （`DBPassword.php` 提供 `$wgDBtype/$wgDBserver/$wgDBname/$wgDBuser/$wgDBpassword`，
   `SecretKeys.php` 提供 `$wgSecretKey/$wgUpgradeKey`）
 - 密钥不入库，真值只存在服务器 `/www/wwwroot/mw-utils/` 与本地备份，永不写进仓库
+- `deploy/` 是站点目录之外文件的**真源**：`deploy/test.wiki.leukeen.com.conf` 对应面板
+  `/www/server/panel/vhost/nginx/…`，`deploy/robots.txt` 对应站点根
+- **测试阶段允许先在服务器上改并直接生效**（改完 `tools/sync-deploy.sh` 或 reload 验证），
+  站点未验收前不为「先提交」而卡住进度
+- 但**验收通过后必须回填仓库**：服务器没有 push 凭据，把提交用 `git bundle` 带回本地，
+  本地 push，再让服务器 `reset --hard` 对齐；`deploy/` 的内容要同步写回本地同名文件
+- 长期漂移的判据是服务器 `git status` 一直脏——欠账会被下一次 `reset --hard`、重装或换机清零
+
+## 目录与加载
+
+- 本仓库止于 `w/` 这一层：`includes/`、`skins/`、`vendor/` 都在这里
+- **扩展不在本仓库**：`$wgExtensionDirectory = /www/wwwroot/mw-utils/lfcwiki-Extensions`，
+  启用清单是该仓库的 `LoadExtensions.php`，按 `Special:Version` 分九段（解析器 / 编辑 /
+  图像 / … / 界面增强与预览 / 搜索栈置末），顺序本身有依赖，不要随手挪动
+- `w/extensions/` 是空壳，不参与加载；往里放扩展等于没放
+- 皮肤只剩 3 个包：`skins/Citizen`（自家 fork，`$wgDefaultSkin = 'citizen'`）、
+  `skins/MinervaNeue`、`skins/Vector`（偏好页分 Vector 2022 与旧版 2010 两档）；
+  MonoBook 与 Timeless 已移除，不要加回
+- 子模块共 4 段：3 个皮肤 + `vendor`
 
 ## 依赖
 
-- vendor **由服务器对 core/extensions/skins 跑 composer 生成**
-  （`composer-merge-plugin` + `composer.local.json`），不是独立仓库，不要提议同步 vendor 镜像
+- `vendor` 是 `wikimedia/vendor` 的**子模块指针**（`REL1_47`），跟着 core 版本锁死，
+  不是在服务器上跑 composer 现生成的；改依赖要更新这条指针，不是 `composer update`
+- 扩展的第三方依赖由各扩展自身随仓库管理，本仓库不跑 `composer.local.json` 那套合并方案
 
 ## 验证
 
