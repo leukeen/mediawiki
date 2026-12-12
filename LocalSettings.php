@@ -81,8 +81,24 @@ $wgMemCachedServers = [];
 // To enable image uploads, make sure the 'images' directory
 // is writable, then set this to true:
 $wgEnableUploads = true;
-#$wgUseImageMagick = true;
-#$wgImageMagickConvertCommand = "/usr/bin/convert";
+
+// 缩略图引擎：ImageMagick 6 + rsvg（Debian 12 包 imagemagick、librsvg2-bin）
+// GD 不能栅格化 SVG，缺这两样 SVG 缩略图直接失败
+$wgUseImageMagick = true;
+$wgImageMagickConvertCommand = "/usr/bin/convert";
+$wgSVGConverter = "rsvg";
+$wgSVGConverterPath = "/usr/bin";
+// 1.47 自带的 rsvg 命令模板含 "-l $lang"，无语言参数时会拼成 "-l -o"，
+// 把输出参数当成语言值吃掉，缩略图不缩放。这里去掉 -l。
+$wgSVGConverters["rsvg"] = '$path/rsvg-convert -w $width -h $height -o $output $input';
+// 1.47 默认 $wgSVGNativeRendering='partial'，让浏览器直接缩放 SVG，
+// 于是 iiurlwidth 拿不到 PNG 缩略图（PDF 导出、og:image、部分客户端会失效）。
+// 关掉后所有 SVG 缩略图都经 rsvg 转 PNG。
+$wgSVGNativeRendering = false;
+
+// 允许上传的类型：默认只有 png/gif/jpg/jpeg/webp，补 SVG（图标、徽章）与 PDF（PdfHandler 依赖）
+$wgFileExtensions[] = "svg";
+$wgFileExtensions[] = "pdf";
 
 // InstantCommons allows wiki to use images from https://commons.wikimedia.org
 $wgUseInstantCommons = false;
@@ -259,4 +275,15 @@ $wgHooks['CirrusSearchAnalysisConfig'][] = static function ( array &$config ) {
 };
 
 $wgCacheEpoch           = '20261210000000';   // 改版后强刷浏览器与 CDN 缓存
+
+// ── Lua 引擎：Scribunto 走 LuaSandbox ──
+// LuaSandbox 4.1.3 由 PECL 源码编译，链接系统 liblua5.1（Debian 包 lua5.1、liblua5.1-0-dev）
+// 扩展本体已在 php.ini 与 php-cli.ini 注册，缺失时 Scribunto 会直接报 no engine
+$wgScribuntoDefaultEngine = 'luasandbox';
+$wgScribuntoEngineConf['luasandbox']['cpuLimit'] = 10;
+$wgScribuntoEngineConf['luasandbox']['memoryLimit'] = 52428800;
+
+// ── 代码高亮：SyntaxHighlight_GeSHi ──
+// 在 LoadExtensions.php 的 S 段加载。自带 pygments 2.21.0，需要 python3 与 proc_open
+// （proc_open 未在 disable_functions 内，ability-shell 检查通过）
 
