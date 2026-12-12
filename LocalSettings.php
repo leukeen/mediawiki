@@ -344,3 +344,40 @@ $wgHooks['SkinTemplateNavigation::Universal'][] = static function ( $skinTemplat
 
 // 允许行政员编辑 Special:Interwiki 的跨 wiki 前缀表
 $wgGroupPermissions['bureaucrat']['interwiki'] = true;
+
+// SearchDigest：记录零结果搜索词（Special:SearchDigest）。
+// 默认要累计 10 次才入库，测试期改成 1，方便装完立刻看到数据。
+$wgSearchDigestMinimumMisses = 1;
+// 行政员可查看全站统计并清理条目
+$wgGroupPermissions['bureaucrat']['searchdigest-admin'] = true;
+
+
+// InterwikiDispatcher：多级跨 wiki 前缀（$1 页面、$2 域名、$3 语言）。
+// 前提：本站 interwiki 表里必须已有同名基础前缀（fandom、mh 已用 SQL 写入），否则规则不生效。
+$wgIWDPrefixes[] = [
+	'interwiki' => 'fandom',
+	'url'       => 'https://$2.fandom.com/wiki/$1',
+	'urlInt'    => 'https://$2.fandom.com/$3/wiki/$1',
+];
+
+$wgIWDPrefixes[] = [
+	'interwiki' => 'mh',
+	'url'       => 'https://$2.miraheze.org/wiki/$1',
+];
+
+// 其余三家 wiki 农场的多级前缀（与 fandom、mh 同一套机制）。
+$wgIWDPrefixes[] = [
+	'interwiki' => 'wt',
+	'url'       => 'https://$2.wikitide.org/wiki/$1',
+];
+
+$wgIWDPrefixes[] = [
+	'interwiki' => 'wgg',
+	'url'       => 'https://$2.wiki.gg/wiki/$1',
+	'urlInt'    => 'https://$2.wiki.gg/$3/wiki/$1',
+];
+
+$wgIWDPrefixes[] = [
+	'interwiki' => 'woasis',
+	'url'       => 'https://$2.wikioasis.org/wiki/$1',
+];
