@@ -223,20 +223,24 @@ foreach ( $lfcwikiCommonActions as $lfcwikiAction ) {
 }
 unset( $lfcwikiCommonActions, $lfcwikiAction );
 
-// 差异链接（diff / oldid / rcid）也落在根路径：/首页?diff=prev&oldid=12
+// 差异链接（diff / oldid / rcid）与皮肤预览（useskin）也落在根路径：
+// /首页?diff=prev&oldid=12、/首页?useskin=vector-2022
 // MediaWiki 没有对应配置项，只能在生成端改写字符串。
-// 只处理已回退成 "$wgScript?title=..." 的地址，且必须带 diff/oldid/rcid 之一，
+// 只处理已回退成 "$wgScript?title=..." 的地址，且必须带 diff/oldid/rcid/useskin 之一，
 // 其余一律原样放行，避免碰到登录、搜索等依赖脚本路径的链接。
+// useskin 由参数设置的「预览」链接产生（Title::newMainPage()->getLocalURL([...])），
+// 它不在 action= / variant= 白名单里，所以 core 会退回脚本路径。
 $wgHooks['GetLocalURL'][] = static function ( $title, &$url, $query ) {
 	global $wgArticlePath, $wgScript;
 
 	if ( $query === '' || !str_starts_with( $url, $wgScript . '?title=' ) ) {
 		return true;
 	}
-	if ( !preg_match( '/(^|&)(diff|oldid|rcid)=/', $query ) ) {
+	if ( !preg_match( '/(^|&)(diff|oldid|rcid|useskin)=/', $query ) ) {
 		return true;
 	}
 
+	// 一律带标题，与 Miraheze 一致：首页也是 /首页?useskin=…，不用 "/?useskin=…"
 	$dbkey = wfUrlencode( $title->getPrefixedDBkey() );
 	$url = str_replace( '$1', $dbkey, $wgArticlePath ) . '?' . $query;
 
