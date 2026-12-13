@@ -114,6 +114,10 @@ $wgPingback = true;
 
 // Site language code, should be one of the list in ./includes/Languages/Data/Names.php
 $wgLanguageCode = "zh";
+// 默认显示变体：内容语言仍是 zh，界面与命名空间名按大陆简体渲染。
+// 命名空间显示走 LanguageConverter::convertNamespace()（取 zh-hans 包的"分类"），
+// 链接与存储仍用 canonical 英文前缀（Category:、File:），搜索分析器不受影响。
+$wgDefaultLanguageVariant = "zh-cn";
 
 // Time zone
 $wgLocaltimezone = "PRC";
