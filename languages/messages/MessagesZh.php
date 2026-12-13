@@ -33,6 +33,9 @@ $namespaceNames = [
 	NS_HELP_TALK        => 'Help_talk',
 	NS_CATEGORY         => 'Category',
 	NS_CATEGORY_TALK    => 'Category_talk',
+	// CommentStreams（844/845）：锁 canonical 英文，防止 zh 沿 fallback 继承变体中文
+	844                 => 'CommentStreams',
+	845                 => 'CommentStreams_Talk',
 ];
 
 # T296188: Store namespace aliases of language variants

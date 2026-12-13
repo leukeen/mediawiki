@@ -101,6 +101,8 @@ $namespaceNames = [
 	NS_HELP_TALK        => '帮助讨论',
 	NS_CATEGORY         => '分类',
 	NS_CATEGORY_TALK    => '分类讨论',
+	844                 => '评论流',
+	845                 => '评论流讨论',
 ];
 
 $namespaceAliases = [
