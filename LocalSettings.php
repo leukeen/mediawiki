@@ -17,9 +17,6 @@ if ( !defined( 'MEDIAWIKI' ) ) {
 	exit;
 }
 
-
-
-
 // Uncomment this to disable output compression
 // $wgDisableOutputCompression = true;
 
@@ -155,7 +152,6 @@ $wgGroupPermissions["*"]["edit"] = false;
 // 四个官方皮肤目录是子模块，部署时必须已检出，否则加载会抛
 // "The XXX skin cannot be loaded"，连 maintenance 脚本都跑不起来。
 
-
 // 扩展已外置到站点根目录之外，启用清单集中在扩展仓库的 LoadExtensions.php
 // 扩展仓库：leukeen/lfcwiki-Extensions（分支 1.47-leukeen）
 // 部署步骤：见扩展仓库 docs/部署-扩展外置.md
@@ -179,7 +175,6 @@ if ( is_file( $wgExtensionDirectory . "/LoadExtensions.php" ) ) {
 	}
 	unset( $lfcwikiExtension );
 }
-
 
 // End of automatically generated settings.
 // Add more configuration options below.
@@ -251,144 +246,12 @@ $wgHooks['GetLocalURL'][] = static function ( $title, &$url, $query ) {
 	return true;
 };
 
-// ── 搜索：CirrusSearch（OpenSearch 3.x，本机 Docker） ──
-// 扩展本体在 LoadExtensions.php 末尾加载，顺序 Elastica → CirrusSearch → AdvancedSearch。
-// 这一行只负责把搜索请求从核心 SQL 后端切走，必须写在扩展加载之后。
-// 搜索引擎只监听 127.0.0.1:9200，不对外开放。
-// 必须用 $wgCirrusSearchClusters 且 host / port 分开写：
-// $wgCirrusSearchServers 一旦存在就切到 easy mode，字符串条目会被当成纯 host，
-// 端口再默认补 9200，于是 127.0.0.1:9200:9200 变成 Malformed URL。
-$wgSearchType           = 'CirrusSearch';
-$wgCirrusSearchClusters = [
-	'default' => [
-		[ 'host' => '127.0.0.1', 'port' => 9200 ],
-	],
-];
-
-// 中文分词：CirrusSearch 的 chinese 分支要求 analysis-stconvert + analysis-smartcn
-// 双插件同时在场（AnalysisConfigBuilder::searchLanguageAnalyzersFromPlugins），
-// 而 OpenSearch 官方仓库没有 stconvert，中文因此退回 standard 分词器、一字一 token。
-// 这里直接覆盖 text / text_search 两个 analyzer，用 smartcn_tokenizer 分词，
-// 只放弃繁简转换（t2s）。
-$wgHooks['CirrusSearchAnalysisConfig'][] = static function ( array &$config ) {
-	$zh = [
-		'type'      => 'custom',
-		'tokenizer' => 'smartcn_tokenizer',
-		'filter'    => [ 'lowercase' ],
-	];
-	$config['analyzer']['text']        = $zh;
-	$config['analyzer']['text_search'] = $zh;
-};
-
 $wgCacheEpoch           = '20261210000000';   // 改版后强刷浏览器与 CDN 缓存
 
-// ── Lua 引擎：Scribunto 走 LuaSandbox ──
-// LuaSandbox 4.1.3 由 PECL 源码编译，链接系统 liblua5.1（Debian 包 lua5.1、liblua5.1-0-dev）
-// 扩展本体已在 php.ini 与 php-cli.ini 注册，缺失时 Scribunto 会直接报 no engine
-$wgScribuntoDefaultEngine = 'luasandbox';
-$wgScribuntoEngineConf['luasandbox']['cpuLimit'] = 10;
-$wgScribuntoEngineConf['luasandbox']['memoryLimit'] = 52428800;
-
-// ── 代码高亮：SyntaxHighlight_GeSHi ──
-// 在 LoadExtensions.php 的 S 段加载。自带 pygments 2.21.0，需要 python3 与 proc_open
-// （proc_open 未在 disable_functions 内，ability-shell 检查通过）
-
-// ── 2026-12-12 第二批扩展的站点级配置 ──
-// 扩展本体已按 Special:Version 分栏登记在 LoadExtensions.php（第七、八段）。
-// 这一段只放「不配就不好用」的开关，默认值已经合适的（RevisionSlider、Purge、
-// TemplateWizard、SandboxLink、BetaFeatures）不重复写。
-
-// 悬停预览（Popups）：摘要与主图分别来自 TextExtracts 与 PageImages，两者已在第五段。
-// 隐藏偏好页里的开关，等于装完即对所有人生效；想关的人仍可在偏好里找到。
-$wgPopupsHideOptInOnPreferencesPage = true;
-
-// 相关条目（RelatedArticles）：卡片只在白名单皮肤里渲染，
-// 默认只有 minerva / vector / timeless，本站默认皮肤是 citizen，必须显式加进来。
-$wgRelatedArticlesFooterAllowedSkins = [ 'citizen', 'vector', 'vector-2022', 'minerva' ];
-$wgRelatedArticlesUseCirrusSearch     = true;  // 已跑 CirrusSearch，不用 SQL 兜底
-$wgRelatedArticlesOnlyUseCirrusSearch = true;
-$wgRelatedArticlesCardLimit           = 3;
-
-// 短链接（UrlShortener）：/r/xxxx → Special:UrlRedirect/xxxx
-// 短码字符集由扩展自带（UrlShortenerIdSet 去掉了 0O1lI 等易混字符），随机生成，无需配置。
-// 域名白名单留 false 时自动取 $wgServer；nginx 侧需把 /r/ 重写进 index.php。
-$wgUrlShortenerTemplate     = '/r/$1';
-$wgUrlShortenerEnableSidebar = true;   // 侧栏「获取短链接」
-$wgUrlShortenerEnableQrCode  = true;
-
-// 双栏编辑冲突（TwoColConflict）：默认登记为 Beta 功能，关掉门控让所有人直接用到
-$wgTwoColConflictBetaFeature = true;
-
-// 贡献分数（ContributionScores）：Special:ContributionScores 展示 7 天 / 30 天两个榜单
-$wgContribScoreReports              = [ [ 7, 10 ], [ 30, 10 ] ];
-$wgContribScoreIgnoreBots           = true;
-$wgContribScoreIgnoreBlockedUsers   = true;
-
-// 消歧义（Disambiguator）与软重定向（SoftRedirector）：入链加虚线提示，避免读者点错
-$wgDisambiguatorIndicateLinks  = true;
-$wgSoftRedirectorIndicateLinks = true;
-
-// 简短描述（ShortDescription）：标题下方显示 tagline，同时供搜索卡片使用
-$wgShortDescriptionEnableTagline = true;
-
-// 刷新缓存（Purge）：扩展 2.0.0 注册的是 MW 1.35 之前的老钩子名 SkinTemplateNavigation，
-// 1.47 只剩 SkinTemplateNavigation::Universal，钩子不触发，所以菜单里一直没有入口。
-// 这里按同一语义补链接，并挂上扩展自带的 ext.purge.js——它走 api.php POST 后 reload，
-// 避免 GET action=purge 落进 OOUI 确认表单。扩展代码不动。
-$wgHooks['SkinTemplateNavigation::Universal'][] = static function ( $skinTemplate, &$links ) {
-	$title = $skinTemplate->getRelevantTitle();
-	if ( $title->getNamespace() === NS_SPECIAL ) {
-		return;
-	}
-	if ( !$skinTemplate->getAuthority()->isAllowed( 'purge' ) ) {
-		return;
-	}
-	$links['actions']['purge'] = [
-		'text' => wfMessage( 'purge' )->text(),
-		'href' => $title->getLocalUrl( 'action=purge' ),
-	];
-	$skinTemplate->getOutput()->addModules( 'ext.purge' );
-};
-
-// 允许行政员编辑 Special:Interwiki 的跨 wiki 前缀表
 $wgGroupPermissions['bureaucrat']['interwiki'] = true;
 
-// SearchDigest：记录零结果搜索词（Special:SearchDigest）。
-// 默认要累计 10 次才入库，测试期改成 1，方便装完立刻看到数据。
-$wgSearchDigestMinimumMisses = 1;
 // 行政员可查看全站统计并清理条目
 $wgGroupPermissions['bureaucrat']['searchdigest-admin'] = true;
-
-
-// InterwikiDispatcher：多级跨 wiki 前缀（$1 页面、$2 域名、$3 语言）。
-// 前提：本站 interwiki 表里必须已有同名基础前缀（fandom、mh 已用 SQL 写入），否则规则不生效。
-$wgIWDPrefixes[] = [
-	'interwiki' => 'fandom',
-	'url'       => 'https://$2.fandom.com/wiki/$1',
-	'urlInt'    => 'https://$2.fandom.com/$3/wiki/$1',
-];
-
-$wgIWDPrefixes[] = [
-	'interwiki' => 'mh',
-	'url'       => 'https://$2.miraheze.org/wiki/$1',
-];
-
-// 其余三家 wiki 农场的多级前缀（与 fandom、mh 同一套机制）。
-$wgIWDPrefixes[] = [
-	'interwiki' => 'wt',
-	'url'       => 'https://$2.wikitide.org/wiki/$1',
-];
-
-$wgIWDPrefixes[] = [
-	'interwiki' => 'wgg',
-	'url'       => 'https://$2.wiki.gg/wiki/$1',
-	'urlInt'    => 'https://$2.wiki.gg/$3/wiki/$1',
-];
-
-$wgIWDPrefixes[] = [
-	'interwiki' => 'woasis',
-	'url'       => 'https://$2.wikioasis.org/wiki/$1',
-];
 
 // Namespace short aliases (aligned with the Qiuwen convention: T / H / CAT)
 $wgNamespaceAliases = array_merge($wgNamespaceAliases ?? [], [
