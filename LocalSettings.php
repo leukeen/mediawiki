@@ -147,6 +147,15 @@ $wgDiff3 = "";
 
 # The following permissions were set based on your choice in the installer
 $wgGroupPermissions["*"]["edit"] = false;
+// 2026-12-16: 优质编辑者 用户组（对齐有兽档案馆同名组）
+// 自己的编辑自动标记已巡查；可查看滥用过滤器与日志；移动页面不留重定向；可自行退出该组
+$wgGroupPermissions['优质编辑者']['autopatrol']       = true;
+$wgGroupPermissions['优质编辑者']['abusefilter-log']  = true;
+$wgGroupPermissions['优质编辑者']['abusefilter-view'] = true;
+$wgGroupPermissions['优质编辑者']['suppressredirect'] = true;
+$wgAddGroups['bureaucrat'][]      = '优质编辑者';
+$wgRemoveGroups['bureaucrat'][]   = '优质编辑者';
+$wgGroupsRemoveFromSelf['优质编辑者'][] = '优质编辑者';
 
 // 皮肤：五个全部注册，Citizen 为默认，其余四个供用户在偏好设置里切换。
 // 四个官方皮肤目录是子模块，部署时必须已检出，否则加载会抛
