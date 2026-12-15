@@ -389,3 +389,20 @@ $wgIWDPrefixes[] = [
 	'interwiki' => 'woasis',
 	'url'       => 'https://$2.wikioasis.org/wiki/$1',
 ];
+
+// Namespace short aliases (aligned with the Qiuwen convention: T / H / CAT)
+$wgNamespaceAliases = array_merge($wgNamespaceAliases ?? [], [
+	'T' => NS_TEMPLATE,
+	'H' => NS_HELP,
+	'CAT' => NS_CATEGORY,
+]);
+
+// Project namespace aliases: short code and Chinese short name
+$wgNamespaceAliases = array_merge($wgNamespaceAliases ?? [], [
+	'LC' => NS_PROJECT,
+	'晽方手册' => NS_PROJECT,
+]);
+
+// 2026-12-15: 禁止网页请求执行后台任务，统一交给 cron 消化
+// 防止 buildBookmarkBloomFilter 等任务阻塞访客请求
+$wgJobRunRate = 0;
