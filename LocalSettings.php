@@ -199,6 +199,11 @@ $wgDefaultSkin = 'citizen';
 // 沿用旧站配置，手机和桌面用同一套顶部导航；非法值会被 skin 回退成 bottom。
 $wgCitizenHeaderPositionMobile = 'top';
 
+// 允许 {{DISPLAYTITLE}} 改成与页面名不同的文字。默认 true 只接受「规范化后等于
+// 真实标题」的值，其余静默丢弃并把页面归入「忽略显示标题的页面」。
+// 只影响这一页自身的呈现（h1、<title>、吸顶栏），别处的链接仍是真实页面名。
+$wgRestrictDisplayTitle = false;
+
 // 分类排序：核心自带的 PinyinCollation（1.46+），pinyin-<locale> 形式。
 // 依赖 PHP intl 扩展与 ICU 的 zh 排序数据；比裸 uca-zh@collation=pinyin 多做了
 // 一层分桶，让拉丁字母开头的条目和拼音同字母的中文条目排进同一段。
