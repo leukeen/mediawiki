@@ -12,17 +12,17 @@
  * https://www.mediawiki.org/wiki/Manual:Configuration_settings
  */
 
+## 防止外部执行 PHP
 // Protect against web entry
 if ( !defined( 'MEDIAWIKI' ) ) {
 	exit;
 }
 
-// Uncomment this to disable output compression
-// $wgDisableOutputCompression = true;
-
+## 站点名称
 $wgSitename = "晽方手册 Wiki";
 $wgMetaNamespace = "晽方手册_Wiki";
 
+## 脚本目录与域名
 // The URL base path to the directory containing the wiki;
 // defaults for all runtime URL paths are based off of this.
 // For more information on customizing the URLs
@@ -37,178 +37,7 @@ $wgServer = "https://test.wiki.leukeen.com";
 // The URL path to static resources (images, scripts, etc.)
 $wgResourceBasePath = $wgScriptPath;
 
-// The URL paths to the logo.  Make sure you change this from the default,
-// or else you'll overwrite your logo when you upgrade!
-$wgLogos = [
-	'1x' => "$wgResourceBasePath/resources/assets/change-your-logo.svg",
-	'icon' => "$wgResourceBasePath/resources/assets/change-your-logo.svg",
-];
-
-// UPO means: this is also a user preference option
-
-$wgEnableEmail = false;
-$wgEnableUserEmail = true; # UPO
-
-$wgEmergencyContact = "";
-$wgPasswordSender = "";
-
-$wgEnotifUserTalk = false; # UPO
-$wgEnotifWatchlist = false; # UPO
-$wgEmailAuthentication = true;
-
-// Database settings
-// 数据库凭据 $wgDBtype/$wgDBserver/$wgDBname/$wgDBuser/$wgDBpassword 存放于站点根目录外，不入 Git 仓库
-require_once "/www/wwwroot/mw-utils/lfcwiki-Settings/DBPassword.php";
-
-# MySQL specific settings
-$wgDBprefix = "mw_";
-$wgDBssl = false;
-
-# MySQL table options to use during installation or update
-$wgDBTableOptions = "ENGINE=InnoDB, DEFAULT CHARSET=binary";
-
-// Shared database table
-// This has no effect unless $wgSharedDB is also set.
-$wgSharedTables[] = "actor";
-
-// Shared memory settings
-$wgMainCacheType = CACHE_ACCEL;
-$wgMemCachedServers = [];
-
-// To enable image uploads, make sure the 'images' directory
-// is writable, then set this to true:
-$wgEnableUploads = true;
-
-// 缩略图引擎：ImageMagick 6 + rsvg（Debian 12 包 imagemagick、librsvg2-bin）
-// GD 不能栅格化 SVG，缺这两样 SVG 缩略图直接失败
-$wgUseImageMagick = true;
-$wgImageMagickConvertCommand = "/usr/bin/convert";
-$wgSVGConverter = "rsvg";
-$wgSVGConverterPath = "/usr/bin";
-// 1.47 自带的 rsvg 命令模板含 "-l $lang"，无语言参数时会拼成 "-l -o"，
-// 把输出参数当成语言值吃掉，缩略图不缩放。这里去掉 -l。
-$wgSVGConverters["rsvg"] = '$path/rsvg-convert -w $width -h $height -o $output $input';
-// 1.47 默认 $wgSVGNativeRendering='partial'，让浏览器直接缩放 SVG，
-// 于是 iiurlwidth 拿不到 PNG 缩略图（PDF 导出、og:image、部分客户端会失效）。
-// 关掉后所有 SVG 缩略图都经 rsvg 转 PNG。
-$wgSVGNativeRendering = false;
-
-// 允许上传的类型：默认只有 png/gif/jpg/jpeg/webp，补 SVG（图标、徽章）与 PDF（PdfHandler 依赖）
-$wgFileExtensions[] = "svg";
-$wgFileExtensions[] = "pdf";
-
-// InstantCommons allows wiki to use images from https://commons.wikimedia.org
-$wgUseInstantCommons = false;
-
-// 上传文件存到站点根的 images/（与 w/ 平级），不让用户数据落进 Git 工作区
-$wgUploadDirectory = "/www/wwwroot/test.wiki.leukeen.com/images";
-$wgUploadPath = "/images";
-
-// Periodically send a pingback to https://www.mediawiki.org/ with basic data
-// about this MediaWiki instance. The Wikimedia Foundation shares this data
-// with MediaWiki developers to help guide future development efforts.
-$wgPingback = true;
-
-// Site language code, should be one of the list in ./includes/Languages/Data/Names.php
-$wgLanguageCode = "zh";
-// 默认显示变体：内容语言仍是 zh，界面与命名空间名按大陆简体渲染。
-// 命名空间显示走 LanguageConverter::convertNamespace()（取 zh-hans 包的"分类"），
-// 链接与存储仍用 canonical 英文前缀（Category:、File:），搜索分析器不受影响。
-$wgDefaultLanguageVariant = "zh-cn";
-
-// Time zone
-$wgLocaltimezone = "PRC";
-
-// Set $wgCacheDirectory to a writable directory on the web server
-// to make your wiki go slightly faster. The directory should not
-// be publicly accessible from the web.
-$wgCacheDirectory = "$IP/cache";
-
-// 站点密钥 $wgSecretKey 存放于站点根目录外，不入 Git 仓库
-require_once "/www/wwwroot/mw-utils/lfcwiki-Settings/SecretKeys.php";
-
-// Changing this will log out all existing sessions.
-$wgAuthenticationTokenVersion = "1";
-
-// Site upgrade key. Must be set to a string (default provided) to turn on the
-// web installer while LocalSettings.php is in place
-// $wgUpgradeKey 已移至站点根目录外 SecretKeys.php
-
-// For attaching licensing metadata to pages, and displaying an
-// appropriate copyright notice / icon. GNU Free Documentation
-// License and Creative Commons licenses are supported so far.
-$wgRightsPage = ""; # Set to the title of a wiki page that describes your license/copyright
-$wgRightsUrl = "https://creativecommons.org/licenses/by-sa/4.0/";
-$wgRightsText = "知识共享署名-相同方式共享";
-$wgRightsIcon = "$wgResourceBasePath/resources/assets/cc-by-sa.svg";
-
-// Path to the GNU diff3 utility. Used for conflict resolution.
-$wgDiff3 = "";
-
-# The following permissions were set based on your choice in the installer
-$wgGroupPermissions["*"]["edit"] = false;
-// 2026-12-16: autopatrolled（优质编辑者）用户组，内部键名用英文，显示名走 MediaWiki:Group-autopatrolled
-$wgGroupPermissions['autopatrolled']['autopatrol']       = true;
-$wgGroupPermissions['autopatrolled']['abusefilter-log']  = true;
-$wgGroupPermissions['autopatrolled']['abusefilter-view'] = true;
-$wgGroupPermissions['autopatrolled']['suppressredirect'] = true;
-$wgAddGroups['bureaucrat'][]      = 'autopatrolled';
-$wgRemoveGroups['bureaucrat'][]   = 'autopatrolled';
-$wgGroupsRemoveFromSelf['autopatrolled'][] = 'autopatrolled';
-
-// 皮肤：五个全部注册，Citizen 为默认，其余四个供用户在偏好设置里切换。
-// 四个官方皮肤目录是子模块，部署时必须已检出，否则加载会抛
-// "The XXX skin cannot be loaded"，连 maintenance 脚本都跑不起来。
-
-// 扩展已外置到站点根目录之外，启用清单集中在扩展仓库的 LoadExtensions.php
-// 扩展仓库：leukeen/lfcwiki-Extensions（分支 1.47-leukeen）
-// 部署步骤：见扩展仓库 docs/部署-扩展外置.md
-$wgExtensionDirectory = "/www/wwwroot/mw-utils/lfcwiki-Extensions";
-if ( is_file( $wgExtensionDirectory . "/LoadExtensions.php" ) ) {
-	require_once $wgExtensionDirectory . "/LoadExtensions.php";
-} else {
-	// 迁移过渡：外置目录尚未部署时，退回站点内的 w/extensions 逐条加载。
-	// 部署完成后本分支可删除，见部署文档第 5 步。
-	$wgExtensionDirectory = __DIR__ . "/extensions";
-	foreach ( [
-		'AbuseFilter', 'CategoryTree', 'CheckUser', 'Cite', 'CiteThisPage',
-		'CodeMirror', 'ConfirmEdit', 'DiscussionTools', 'Echo', 'Gadgets',
-		'ImageMap', 'InputBox', 'Linter', 'LoginNotify', 'Math',
-		'MultimediaViewer', 'Nuke', 'OATHAuth', 'PageImages', 'ParserFunctions',
-		'PdfHandler', 'Poem', 'ReplaceText', 'Scribunto', 'SecureLinkFixer',
-		'SpamBlacklist', 'TemplateData', 'TemplateStyles', 'TextExtracts', 'Thanks',
-		'TitleBlacklist', 'VisualEditor', 'WikiEditor',
-	] as $lfcwikiExtension ) {
-		wfLoadExtension( $lfcwikiExtension );
-	}
-	unset( $lfcwikiExtension );
-}
-
-// End of automatically generated settings.
-// Add more configuration options below.
-
-// 皮肤注册（Citizen 为自建 fork，位于 skins/Citizen 子模块）
-// 必须放在扩展之后加载：BetaFeatures、SandboxLink 等扩展依赖皮肤注册晚于自身。
-// $wgDefaultSkin 用 skin.json 里的机器名小写 citizen，不是类名 Citizen。
-wfLoadSkin( 'Citizen' );
-wfLoadSkin( 'MinervaNeue' );
-wfLoadSkin( 'Vector' );
-$wgDefaultSkin = 'citizen';
-
-// 移动端头部位置：top 把头部放回页面顶部，bottom 是 skin 默认的底部工具条。
-// 沿用旧站配置，手机和桌面用同一套顶部导航；非法值会被 skin 回退成 bottom。
-$wgCitizenHeaderPositionMobile = 'top';
-
-// 允许 {{DISPLAYTITLE}} 改成与页面名不同的文字。默认 true 只接受「规范化后等于
-// 真实标题」的值，其余静默丢弃并把页面归入「忽略显示标题的页面」。
-// 只影响这一页自身的呈现（h1、<title>、吸顶栏），别处的链接仍是真实页面名。
-$wgRestrictDisplayTitle = false;
-
-// 分类排序：核心自带的 PinyinCollation（1.46+），pinyin-<locale> 形式。
-// 依赖 PHP intl 扩展与 ICU 的 zh 排序数据；比裸 uca-zh@collation=pinyin 多做了
-// 一层分桶，让拉丁字母开头的条目和拼音同字母的中文条目排进同一段。
-$wgCategoryCollation = 'pinyin-zh';
-
+## 条目地址（短链接）
 // ── 短链接：条目落在站点根，形如 /首页?action=edit ──
 // 只决定「链接长什么样」，能否访问由 nginx 决定，两边必须配套。
 // nginx 侧规则见站点配置：@mw 把未命中真实文件的路径交给 index.php?title=$1。
@@ -259,13 +88,249 @@ $wgHooks['GetLocalURL'][] = static function ( $title, &$url, $query ) {
 	return true;
 };
 
+## 外观：站点标志
+// The URL paths to the logo.  Make sure you change this from the default,
+// or else you'll overwrite your logo when you upgrade!
+$wgLogos = [
+	'1x' => "$wgResourceBasePath/resources/assets/change-your-logo.svg",
+	'icon' => "$wgResourceBasePath/resources/assets/change-your-logo.svg",
+];
+
+## 邮件与通知
+// UPO means: this is also a user preference option
+
+$wgEnableEmail = false;
+$wgEnableUserEmail = true; # UPO
+
+$wgEmergencyContact = "";
+$wgPasswordSender = "";
+
+$wgEnotifUserTalk = false; # UPO
+$wgEnotifWatchlist = false; # UPO
+$wgEmailAuthentication = true;
+
+## 数据库设置
+// Database settings
+// 数据库凭据 $wgDBtype/$wgDBserver/$wgDBname/$wgDBuser/$wgDBpassword 存放于站点根目录外，不入 Git 仓库
+require_once "/www/wwwroot/mw-utils/lfcwiki-Settings/DBPassword.php";
+
+# MySQL specific settings
+$wgDBprefix = "mw_";
+$wgDBssl = false;
+
+# MySQL table options to use during installation or update
+$wgDBTableOptions = "ENGINE=InnoDB, DEFAULT CHARSET=binary";
+
+// Shared database table
+// This has no effect unless $wgSharedDB is also set.
+$wgSharedTables[] = "actor";
+
+## 缓存与性能
+// Uncomment this to disable output compression
+// $wgDisableOutputCompression = true;
+
+// Shared memory settings
+$wgMainCacheType = CACHE_ACCEL;
+$wgMemCachedServers = [];
+
+// Set $wgCacheDirectory to a writable directory on the web server
+// to make your wiki go slightly faster. The directory should not
+// be publicly accessible from the web.
+$wgCacheDirectory = "$IP/cache";
+
 $wgCacheEpoch           = '20261210000000';   // 改版后强刷浏览器与 CDN 缓存
+
+// 2026-12-15: 禁止网页请求执行后台任务，统一交给 cron 消化
+// 防止 buildBookmarkBloomFilter 等任务阻塞访客请求
+$wgJobRunRate = 0;
+
+// Periodically send a pingback to https://www.mediawiki.org/ with basic data
+// about this MediaWiki instance. The Wikimedia Foundation shares this data
+// with MediaWiki developers to help guide future development efforts.
+$wgPingback = true;
+
+## 文件上传
+// To enable image uploads, make sure the 'images' directory
+// is writable, then set this to true:
+$wgEnableUploads = true;
+
+// 缩略图引擎：ImageMagick 6 + rsvg（Debian 12 包 imagemagick、librsvg2-bin）
+// GD 不能栅格化 SVG，缺这两样 SVG 缩略图直接失败
+$wgUseImageMagick = true;
+$wgImageMagickConvertCommand = "/usr/bin/convert";
+$wgSVGConverter = "rsvg";
+$wgSVGConverterPath = "/usr/bin";
+// 1.47 自带的 rsvg 命令模板含 "-l $lang"，无语言参数时会拼成 "-l -o"，
+// 把输出参数当成语言值吃掉，缩略图不缩放。这里去掉 -l。
+$wgSVGConverters["rsvg"] = '$path/rsvg-convert -w $width -h $height -o $output $input';
+// 1.47 默认 $wgSVGNativeRendering='partial'，让浏览器直接缩放 SVG，
+// 于是 iiurlwidth 拿不到 PNG 缩略图（PDF 导出、og:image、部分客户端会失效）。
+// 关掉后所有 SVG 缩略图都经 rsvg 转 PNG。
+$wgSVGNativeRendering = false;
+
+// 允许上传的类型：默认只有 png/gif/jpg/jpeg/webp，补 SVG（图标、徽章）与 PDF（PdfHandler 依赖）
+$wgFileExtensions[] = "svg";
+$wgFileExtensions[] = "pdf";
+
+// InstantCommons allows wiki to use images from https://commons.wikimedia.org
+$wgUseInstantCommons = false;
+
+// 上传文件存到站点根的 images/（与 w/ 平级），不让用户数据落进 Git 工作区
+$wgUploadDirectory = "/www/wwwroot/test.wiki.leukeen.com/images";
+$wgUploadPath = "/images";
+
+## 语言与时区
+// Site language code, should be one of the list in ./includes/Languages/Data/Names.php
+$wgLanguageCode = "zh";
+// 默认显示变体：内容语言仍是 zh，界面与命名空间名按大陆简体渲染。
+// 命名空间显示走 LanguageConverter::convertNamespace()（取 zh-hans 包的"分类"），
+// 链接与存储仍用 canonical 英文前缀（Category:、File:），搜索分析器不受影响。
+$wgDefaultLanguageVariant = "zh-cn";
+
+// Time zone
+$wgLocaltimezone = "PRC";
+
+## 安全与密钥
+// 站点密钥 $wgSecretKey 存放于站点根目录外，不入 Git 仓库
+require_once "/www/wwwroot/mw-utils/lfcwiki-Settings/SecretKeys.php";
+
+// Changing this will log out all existing sessions.
+$wgAuthenticationTokenVersion = "1";
+
+// Site upgrade key. Must be set to a string (default provided) to turn on the
+// web installer while LocalSettings.php is in place
+// $wgUpgradeKey 已移至站点根目录外 SecretKeys.php
+
+## 版权声明与杂项
+// For attaching licensing metadata to pages, and displaying an
+// appropriate copyright notice / icon. GNU Free Documentation
+// License and Creative Commons licenses are supported so far.
+$wgRightsPage = ""; # Set to the title of a wiki page that describes your license/copyright
+$wgRightsUrl = "https://creativecommons.org/licenses/by-sa/4.0/";
+$wgRightsText = "知识共享署名-相同方式共享";
+$wgRightsIcon = "$wgResourceBasePath/resources/assets/cc-by-sa.svg";
+
+// Path to the GNU diff3 utility. Used for conflict resolution.
+$wgDiff3 = "";
+
+## 用户组和权限信息
+# The following permissions were set based on your choice in the installer
+$wgGroupPermissions["*"]["edit"] = false;
+// 2026-12-16: autopatrolled（优质编辑者）用户组，内部键名用英文，显示名走 MediaWiki:Group-autopatrolled
+$wgGroupPermissions['autopatrolled']['autopatrol']       = true;
+$wgGroupPermissions['autopatrolled']['abusefilter-log']  = true;
+$wgGroupPermissions['autopatrolled']['abusefilter-view'] = true;
+$wgGroupPermissions['autopatrolled']['suppressredirect'] = true;
+$wgAddGroups['bureaucrat'][]      = 'autopatrolled';
+$wgRemoveGroups['bureaucrat'][]   = 'autopatrolled';
+$wgGroupsRemoveFromSelf['autopatrolled'][] = 'autopatrolled';
 
 $wgGroupPermissions['bureaucrat']['interwiki'] = true;
 
 // 行政员可查看全站统计并清理条目
 $wgGroupPermissions['bureaucrat']['searchdigest-admin'] = true;
 
+
+// ── 2026-12-18 补建四组，对照求闻百科与有兽档案馆的「特殊:ListGroupRights」──
+// 自动确认门槛：注册满 7 天且编辑满 50 次（核心默认 4 天 / 0 次）
+$wgAutoConfirmAge   = 7 * 24 * 60 * 60;
+$wgAutoConfirmCount = 50;
+
+// 确认用户（confirmed）：与自动确认用户等权，由管理员手动授予，绕过时间与编辑数门槛，面向站外有经验者。
+// 这里显式列权限而不拷贝 $wgGroupPermissions['autoconfirmed'] 快照：本区在扩展加载之前执行，
+// 拷贝会漏掉扩展注册到 autoconfirmed 上的权限。
+$wgGroupPermissions['confirmed'] = [
+	'autoconfirmed'     => true,
+	'editsemiprotected' => true,
+	'skipcaptcha'       => true,   // ConfirmEdit：触发验证码的操作免验证
+];
+$wgGroupsRemoveFromSelf['confirmed'][] = 'confirmed';
+
+// 巡查员（patroller）：标记他人编辑为已巡查、快速回退，可看 Matomo 统计（取有兽的配置）
+$wgUseRCPatrol = true;   // 不开启则 patrol 权限无处可用，最近更改里没有「标记为已巡查」
+$wgUseNPPatrol = true;   // 新页面巡查，同样依赖 patrol 权限
+$wgGroupPermissions['patroller'] = [
+	'autopatrol'             => true,
+	'patrol'                 => true,
+	'rollback'               => true,
+	'unwatchedpages'         => true,
+	'abusefilter-log'        => true,
+	'abusefilter-view'       => true,
+	'abusefilter-log-detail' => true,
+	'suppressredirect'       => true,
+	// viewanalytics 统一在本区末尾集中授权，此处不重复
+];
+// 巡查员不授予任何用户组：$wgAddGroups 只有在该组同时持有 userrights 权限时才生效，
+// 而巡查员是内容巡查角色，不应带用户权限管理能力；授优质编辑者已由管理员和行政员覆盖。
+$wgGroupsRemoveFromSelf['patroller'][] = 'patroller';
+
+// 模板编辑者（templateeditor）：可编辑「仅允许模板编辑员」保护级别的页面（模板、模块等高危页）
+$wgAvailableRights[]   = 'templateeditor';
+$wgRestrictionLevels[] = 'templateeditor';
+$wgGroupPermissions['templateeditor'] = [
+	'templateeditor'   => true,
+	'editcontentmodel' => true,
+];
+$wgGroupPermissions['sysop']['templateeditor'] = true;   // 管理员天然也能编辑该级别
+$wgGroupsRemoveFromSelf['templateeditor'][] = 'templateeditor';
+
+// 授予关系：行政员的白名单（已因 autopatrolled 变成白名单模式，不补进来就授不了新组）
+foreach ( [ 'confirmed', 'patroller', 'templateeditor', 'bot' ] as $lfcwikiGrantable ) {
+	$wgAddGroups['bureaucrat'][]    = $lfcwikiGrantable;
+	$wgRemoveGroups['bureaucrat'][] = $lfcwikiGrantable;
+}
+unset( $lfcwikiGrantable );
+// 管理员同样可授予前三组（对照求闻：管理员可授确认用户/巡查员/模板编辑员）。
+// 一旦为某组设置 $wgAddGroups，该组即进入白名单模式；这里顺带把 autopatrolled 写全。
+foreach ( [ 'autopatrolled', 'confirmed', 'patroller', 'templateeditor' ] as $lfcwikiGrantable ) {
+	$wgAddGroups['sysop'][]    = $lfcwikiGrantable;
+	$wgRemoveGroups['sysop'][] = $lfcwikiGrantable;
+}
+unset( $lfcwikiGrantable );
+
+// ── Matomo 统计面板（Special:Analytics）的访问权，2026-12-18 对照有兽档案馆重排 ──
+// 有兽的分配：巡查员、荣誉维护员、档案理事员、管理员 有；*、注册用户、优质编辑者、机器人 都没有。
+// 本站对应的组：管理员 / 行政员 / 巡查员 有，其余全部收回。
+// 注意 MatomoAnalytics 默认把 viewanalytics 给 *，必须逐个显式关掉——漏一个就等于全站可见。
+// 本段必须放在上面所有组定义之后：整体赋值（$wgGroupPermissions['confirmed'] = [...]）
+// 会覆盖先前写入的子键，顺序颠倒会把这里的 false 冲掉。
+$wgGroupPermissions['*']['viewanalytics']             = false;
+$wgGroupPermissions['user']['viewanalytics']          = false;
+$wgGroupPermissions['autoconfirmed']['viewanalytics'] = false;
+$wgGroupPermissions['confirmed']['viewanalytics']     = false;
+$wgGroupPermissions['autopatrolled']['viewanalytics'] = false;
+$wgGroupPermissions['bot']['viewanalytics']           = false;
+$wgGroupPermissions['sysop']['viewanalytics']         = true;
+$wgGroupPermissions['bureaucrat']['viewanalytics']    = true;
+$wgGroupPermissions['patroller']['viewanalytics']     = true;
+
+// ── 授予与撤销关系（2026-12-18 补齐）──
+// 前提：只有拿到 userrights 权限的组才能用 Special:UserRights 改用户组。
+// 核心默认只有行政员有 userrights，管理员没有——不补这一行，下面给 sysop 设的白名单全是空转。
+$wgGroupPermissions['sysop']['userrights'] = true;
+
+// IP 封禁豁免者：被封 IP 段误伤的用户（机场、校园网）可继续编辑。对照求闻/有兽的组名
+$wgGroupPermissions['ipblock-exempt']['ipblock-exempt'] = true;
+$wgGroupsRemoveFromSelf['ipblock-exempt'][] = 'ipblock-exempt';
+
+// 高层组只有行政员能给：管理员、界面管理员、用户查核员、监督员、行政员自身、IP 封禁豁免。
+// 不补的话，站上想提一个管理员只能改配置文件或跑 maintenance/userrights.php。
+// MediaWiki 本身禁止通过界面修改自己的组，所以行政员无法自提权。
+foreach ( [ 'sysop', 'interface-admin', 'checkuser', 'suppress', 'bureaucrat', 'ipblock-exempt' ] as $lfcwikiGrantable ) {
+	$wgAddGroups['bureaucrat'][]    = $lfcwikiGrantable;
+	$wgRemoveGroups['bureaucrat'][] = $lfcwikiGrantable;
+}
+unset( $lfcwikiGrantable );
+
+// 管理员可授予的日常组：确认用户、巡查员、模板编辑者、优质编辑者、IP 封禁豁免、机器人
+$wgAddGroups['sysop'][]    = 'ipblock-exempt';
+$wgRemoveGroups['sysop'][] = 'ipblock-exempt';
+
+// 账号创建限速：同一 IP 每 24 小时最多建 4 个账号。核心默认不限，而 * 组带 createaccount，
+// 等于任何人来访都能注册。这里只限速不关门：真要做封闭测试，把 * 的 createaccount 关掉即可。
+$wgAccountCreationThrottle = [ 4 => 86400 ];
+
+## 项目别名配置区
 // Namespace short aliases (aligned with the Qiuwen convention: T / H / CAT)
 $wgNamespaceAliases = array_merge($wgNamespaceAliases ?? [], [
 	'T' => NS_TEMPLATE,
@@ -279,6 +344,59 @@ $wgNamespaceAliases = array_merge($wgNamespaceAliases ?? [], [
 	'晽方手册' => NS_PROJECT,
 ]);
 
-// 2026-12-15: 禁止网页请求执行后台任务，统一交给 cron 消化
-// 防止 buildBookmarkBloomFilter 等任务阻塞访客请求
-$wgJobRunRate = 0;
+## 扩展
+// 扩展已外置到站点根目录之外，启用清单集中在扩展仓库的 LoadExtensions.php
+// 扩展仓库：leukeen/lfcwiki-Extensions（分支 1.47-leukeen）
+// 部署步骤：见扩展仓库 docs/部署-扩展外置.md
+$wgExtensionDirectory = "/www/wwwroot/mw-utils/lfcwiki-Extensions";
+if ( is_file( $wgExtensionDirectory . "/LoadExtensions.php" ) ) {
+	require_once $wgExtensionDirectory . "/LoadExtensions.php";
+} else {
+	// 迁移过渡：外置目录尚未部署时，退回站点内的 w/extensions 逐条加载。
+	// 部署完成后本分支可删除，见部署文档第 5 步。
+	$wgExtensionDirectory = __DIR__ . "/extensions";
+	foreach ( [
+		'AbuseFilter', 'CategoryTree', 'CheckUser', 'Cite', 'CiteThisPage',
+		'CodeMirror', 'ConfirmEdit', 'DiscussionTools', 'Echo', 'Gadgets',
+		'ImageMap', 'InputBox', 'Linter', 'LoginNotify', 'Math',
+		'MultimediaViewer', 'Nuke', 'OATHAuth', 'PageImages', 'ParserFunctions',
+		'PdfHandler', 'Poem', 'ReplaceText', 'Scribunto', 'SecureLinkFixer',
+		'SpamBlacklist', 'TemplateData', 'TemplateStyles', 'TextExtracts', 'Thanks',
+		'TitleBlacklist', 'VisualEditor', 'WikiEditor',
+	] as $lfcwikiExtension ) {
+		wfLoadExtension( $lfcwikiExtension );
+	}
+	unset( $lfcwikiExtension );
+}
+
+// 各扩展自己的配置写在 LoadExtensions.php 里对应扩展的加载行之后（Matomo 的 ServerURL/SiteID/UseDB 也在那）。
+// End of automatically generated settings.
+// Add more configuration options below.
+
+## 编辑与解析器
+// 允许 {{DISPLAYTITLE}} 改成与页面名不同的文字。默认 true 只接受「规范化后等于
+// 真实标题」的值，其余静默丢弃并把页面归入「忽略显示标题的页面」。
+// 只影响这一页自身的呈现（h1、<title>、吸顶栏），别处的链接仍是真实页面名。
+$wgRestrictDisplayTitle = false;
+
+// 分类排序：核心自带的 PinyinCollation（1.46+），pinyin-<locale> 形式。
+// 依赖 PHP intl 扩展与 ICU 的 zh 排序数据；比裸 uca-zh@collation=pinyin 多做了
+// 一层分桶，让拉丁字母开头的条目和拼音同字母的中文条目排进同一段。
+$wgCategoryCollation = 'pinyin-zh';
+
+## 皮肤
+// 皮肤：五个全部注册，Citizen 为默认，其余四个供用户在偏好设置里切换。
+// 四个官方皮肤目录是子模块，部署时必须已检出，否则加载会抛
+// "The XXX skin cannot be loaded"，连 maintenance 脚本都跑不起来。
+
+// 皮肤注册（Citizen 为自建 fork，位于 skins/Citizen 子模块）
+// 必须放在扩展之后加载：BetaFeatures、SandboxLink 等扩展依赖皮肤注册晚于自身。
+// $wgDefaultSkin 用 skin.json 里的机器名小写 citizen，不是类名 Citizen。
+wfLoadSkin( 'Citizen' );
+wfLoadSkin( 'MinervaNeue' );
+wfLoadSkin( 'Vector' );
+$wgDefaultSkin = 'citizen';
+
+// 移动端头部位置：top 把头部放回页面顶部，bottom 是 skin 默认的底部工具条。
+// 沿用旧站配置，手机和桌面用同一套顶部导航；非法值会被 skin 回退成 bottom。
+$wgCitizenHeaderPositionMobile = 'top';
