@@ -266,7 +266,6 @@ $wgGroupsRemoveFromSelf['patroller'][] = 'patroller';
 
 // 模板编辑者（templateeditor）：可编辑「仅允许模板编辑员」保护级别的页面（模板、模块等高危页）
 $wgAvailableRights[]   = 'templateeditor';
-$wgRestrictionLevels[] = 'templateeditor';
 $wgGroupPermissions['templateeditor'] = [
 	'templateeditor'   => true,
 	'editcontentmodel' => true,
@@ -274,6 +273,68 @@ $wgGroupPermissions['templateeditor'] = [
 $wgGroupPermissions['sysop']['templateeditor'] = true;   // 管理员天然也能编辑该级别
 $wgGroupsRemoveFromSelf['templateeditor'][] = 'templateeditor';
 
+// 保护级别顺序（由低到高）：不保护 → 半保护 → 模板保护 → 全保护 → 资深编辑师 → 行政委员会保护
+// 核心默认只有 ''/autoconfirmed/sysop，追加 templateeditor 后下拉框会排到全保护之后，这里整体重排一次
+$wgRestrictionLevels = [ '', 'autoconfirmed', 'templateeditor', 'sysop', 'revisionprotected', 'officialprotected' ];
+
+// 资深编辑师保护（revisionprotected）── 对照求闻「资深编者保护」
+// 求闻由 senioreditor（资深编者）组持有，该组同时有 editprotected，所以强度高于全保护
+// 本站暂无资深编辑师组，权限暂挂行政委员，避免等级注册后无人能编辑
+$wgAvailableRights[] = 'revisionprotected';
+$wgGroupPermissions['bureaucrat']['revisionprotected'] = true;
+
+// 资深编辑师（senioreditor）── 对照求闻「资深编者」，键不变，中文按本站叫法统一
+// 求闻该组只有 6 项：四个滥用过滤器只读权限 + editprotected + revisionprotected
+// 注意求闻的管理员（sysop）没有 revisionprotected，全站只有资深编者 / 裁决委员 / 站长三组有
+// 本站把资深编辑师定位为优质编辑者的晋升档（有意偏离求闻：求闻两者互不包含、各自独立）。
+// MediaWiki 没有组继承，只能用数组并集把优质编辑者的 4 项叠上来。
+// 顺序依赖：本段必须位于上面 autopatrolled 定义之后，否则读到空数组。
+// 固化时点：赋值那一刻的值被复制下来，autopatrolled 以后增删权限不会自动跟随，需手工同步。
+$wgGroupPermissions['senioreditor'] = $wgGroupPermissions['autopatrolled'] + [
+	'revisionprotected'        => true,
+	'editprotected'            => true,
+	'abusefilter-view-private' => true,
+	'abusefilter-log-detail'   => true,
+];
+$wgGroupsRemoveFromSelf['senioreditor'][] = 'senioreditor';
+// 授予关系：求闻由站长与裁决委员授出，本站映射到行政委员与管理员
+foreach ( [ 'bureaucrat', 'sysop' ] as $lfcwikiSeniorGrantor ) {
+	$wgAddGroups[ $lfcwikiSeniorGrantor ][]    = 'senioreditor';
+	$wgRemoveGroups[ $lfcwikiSeniorGrantor ][] = 'senioreditor';
+}
+unset( $lfcwikiSeniorGrantor );
+
+// 行政委员会保护（officialprotected）── 对照求闻最高级保护（显示名「行政委员会保护」）
+// 求闻授予「裁决委员（steward）」，本站无 steward 组，按既定规则映射到 bureaucrat（行政委员）
+// 注意：1.47 的权限检查用的就是「等级名」本身（PermissionManager::checkPageRestrictions
+// 里 $right = $level，只把 sysop/autoconfirmed 两个旧名改写成 editprotected/editsemiprotected），
+// 所以这里必须是 officialprotected，不能写成 editofficialprotected
+$wgAvailableRights[] = 'officialprotected';
+$wgGroupPermissions['bureaucrat']['officialprotected'] = true;
+// 对照两站：求闻裁决委员（steward）与有兽档案理事员（steward）都自带 protect，
+// 最高组不把「保护设定」托管给管理员身份，否则单授行政委员的人打不开保护页
+$wgGroupPermissions['bureaucrat']['protect'] = true;
+
+// ── 导入者（importer）── 对照求闻「导入者（transwiki）」与有兽「导入者（importer）」
+// 两站的权限集完全相同，只是键名不同：求闻用 transwiki，有兽用 importer，本站取后者。
+// 核心 1.47 已不提供这个组，import 与 importupload 默认只给管理员
+// （includes/MainConfigSchema.php:8230-8231）。Special:Import 的两个入口分认两者：
+//   上传 XML 文件   → importupload
+//   从已配的跨维基源 → import（$wgImportSources 目前为空，这一路暂时没有源可选）
+$wgGroupPermissions['importer'] = [
+	'import'           => true,
+	'importupload'     => true,
+	'apihighlimits'    => true,
+	'suppressredirect' => true,
+];
+$wgGroupsRemoveFromSelf['importer'][] = 'importer';
+
+// 授予关系：两站都是行政员与管理员可授（有兽的两个授权角色本站没有，映射到这两组）
+foreach ( [ 'bureaucrat', 'sysop' ] as $lfcwikiImporterGrantor ) {
+	$wgAddGroups[ $lfcwikiImporterGrantor ][]    = 'importer';
+	$wgRemoveGroups[ $lfcwikiImporterGrantor ][] = 'importer';
+}
+unset( $lfcwikiImporterGrantor );
 // 授予关系：行政员的白名单（已因 autopatrolled 变成白名单模式，不补进来就授不了新组）
 foreach ( [ 'confirmed', 'patroller', 'templateeditor', 'bot' ] as $lfcwikiGrantable ) {
 	$wgAddGroups['bureaucrat'][]    = $lfcwikiGrantable;
@@ -400,3 +461,12 @@ $wgDefaultSkin = 'citizen';
 // 移动端头部位置：top 把头部放回页面顶部，bottom 是 skin 默认的底部工具条。
 // 沿用旧站配置，手机和桌面用同一套顶部导航；非法值会被 skin 回退成 bottom。
 $wgCitizenHeaderPositionMobile = 'top';
+
+// ── 管理员补齐三项（2026-12-20）──
+// 对照求闻、有兽：两站管理员都能查看滥用日志与过滤器列表。
+// 本站原先把 sysop 配成只有 abusefilter-modify，能改规则却看不到日志，属颠倒配置。
+// 必须写在扩展加载之后，否则 CommentStreams 对 cs-moderator-delete 的定义可能覆盖这里。
+$wgGroupPermissions['sysop']['abusefilter-log']     = true;
+$wgGroupPermissions['sysop']['abusefilter-view']    = true;
+// 删除任意用户的评论：原先只有 csmoderator 组持有，而该组无人，管理员遇到违规评论没有手段。
+$wgGroupPermissions['sysop']['cs-moderator-delete'] = true;
