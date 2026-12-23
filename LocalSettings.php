@@ -452,8 +452,10 @@ $wgAllowUserJs  = true;
 $wgAllowUserCss = true;
 
 ## 用户组：扩展加载后补充
-// 本区必须排在「## 扩展」之后：整组赋值会覆盖扩展注册的权限键，
-// 例如 CommentStreams 对 cs-moderator-delete 的定义，写早了会被反过来覆盖。
+// 排在「## 扩展」之后是稳妥写法，但 1.47 的 extension.json 组权限走 array_plus_2d
+// （ExtensionProcessor.php 第 115 行：已有键保留、只补缺失），写在前也不会被它覆盖。
+// 真正怕的是扩展在 wfLoadExtension 之后用 PHP 直接赋 $wgGroupPermissions，
+// 那种情况顺序才生效，例如 CommentStreams 对 cs-moderator-delete 的处理。
 
 // ── 管理员补齐三项（2026-12-20）──
 // 对照求闻、有兽：两站管理员都能查看滥用日志与过滤器列表。
