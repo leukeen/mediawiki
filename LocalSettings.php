@@ -383,7 +383,7 @@ foreach ( [ 'sysop', 'interface-admin', 'checkuser', 'suppress', 'bureaucrat', '
 }
 unset( $lfcwikiGrantable );
 
-// 管理员可授予的日常组：确认用户、巡查员、模板编辑者、优质编辑者、IP 封禁豁免、机器人
+// 管理员在此再补 IP 封禁豁免；确认用户、巡查员、模板编辑者、优质编辑者已在上面的循环里授过
 $wgAddGroups['sysop'][]    = 'ipblock-exempt';
 $wgRemoveGroups['sysop'][] = 'ipblock-exempt';
 
@@ -445,6 +445,18 @@ $wgRestrictDisplayTitle = false;
 // 一层分桶，让拉丁字母开头的条目和拼音同字母的中文条目排进同一段。
 $wgCategoryCollation = 'pinyin-zh';
 
+## 用户组：扩展加载后补充
+// 本区必须排在「## 扩展」之后：整组赋值会覆盖扩展注册的权限键，
+// 例如 CommentStreams 对 cs-moderator-delete 的定义，写早了会被反过来覆盖。
+
+// ── 管理员补齐三项（2026-12-20）──
+// 对照求闻、有兽：两站管理员都能查看滥用日志与过滤器列表。
+// 本站原先把 sysop 配成只有 abusefilter-modify，能改规则却看不到日志，属颠倒配置。
+$wgGroupPermissions['sysop']['abusefilter-log']     = true;
+$wgGroupPermissions['sysop']['abusefilter-view']    = true;
+// 删除任意用户的评论：原先只有 csmoderator 组持有，而该组无人，管理员遇到违规评论没有手段。
+$wgGroupPermissions['sysop']['cs-moderator-delete'] = true;
+
 ## 皮肤
 // 皮肤：五个全部注册，Citizen 为默认，其余四个供用户在偏好设置里切换。
 // 四个官方皮肤目录是子模块，部署时必须已检出，否则加载会抛
@@ -461,12 +473,3 @@ $wgDefaultSkin = 'citizen';
 // 移动端头部位置：top 把头部放回页面顶部，bottom 是 skin 默认的底部工具条。
 // 沿用旧站配置，手机和桌面用同一套顶部导航；非法值会被 skin 回退成 bottom。
 $wgCitizenHeaderPositionMobile = 'top';
-
-// ── 管理员补齐三项（2026-12-20）──
-// 对照求闻、有兽：两站管理员都能查看滥用日志与过滤器列表。
-// 本站原先把 sysop 配成只有 abusefilter-modify，能改规则却看不到日志，属颠倒配置。
-// 必须写在扩展加载之后，否则 CommentStreams 对 cs-moderator-delete 的定义可能覆盖这里。
-$wgGroupPermissions['sysop']['abusefilter-log']     = true;
-$wgGroupPermissions['sysop']['abusefilter-view']    = true;
-// 删除任意用户的评论：原先只有 csmoderator 组持有，而该组无人，管理员遇到违规评论没有手段。
-$wgGroupPermissions['sysop']['cs-moderator-delete'] = true;
