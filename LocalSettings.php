@@ -445,6 +445,12 @@ $wgRestrictDisplayTitle = false;
 // 一层分桶，让拉丁字母开头的条目和拼音同字母的中文条目排进同一段。
 $wgCategoryCollation = 'pinyin-zh';
 
+## 用户脚本与用户样式
+// MediaWiki 默认两者皆关，导致 User:X/common.js 只存不执行，user 组也拿不到 editmycssjs。
+// 按维基农场习惯开启：登录用户可维护自己的 common.js / common.css，仅在自己的浏览器生效。
+$wgAllowUserJs  = true;
+$wgAllowUserCss = true;
+
 ## 用户组：扩展加载后补充
 // 本区必须排在「## 扩展」之后：整组赋值会覆盖扩展注册的权限键，
 // 例如 CommentStreams 对 cs-moderator-delete 的定义，写早了会被反过来覆盖。
@@ -470,6 +476,7 @@ wfLoadSkin( 'MinervaNeue' );
 wfLoadSkin( 'Vector' );
 $wgDefaultSkin = 'citizen';
 
-// 移动端头部位置：top 把头部放回页面顶部，bottom 是 skin 默认的底部工具条。
-// 沿用旧站配置，手机和桌面用同一套顶部导航；非法值会被 skin 回退成 bottom。
-$wgCitizenHeaderPositionMobile = 'top';
+// 移动端头部位置（2026-12-22 废弃）：皮肤 fork 已移除该配置项，
+// 顶部成为唯一原生态，html 不再输出 citizen-header-position-mobile-* 类。
+// 需要某页用底部布局时，由页面级补丁加 .citizen-header-position-mobile-bottom。
+// $wgCitizenHeaderPositionMobile = 'top';
