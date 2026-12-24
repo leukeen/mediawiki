@@ -64,20 +64,22 @@ foreach ( $lfcwikiCommonActions as $lfcwikiAction ) {
 }
 unset( $lfcwikiCommonActions, $lfcwikiAction );
 
-// 差异链接（diff / oldid / rcid）与皮肤预览（useskin）也落在根路径：
-// /首页?diff=prev&oldid=12、/首页?useskin=vector-2022
+// 差异链接（diff / oldid / rcid）、皮肤预览（useskin）与可视化编辑入口（veaction）也落在根路径：
+// /首页?diff=prev&oldid=12、/首页?useskin=vector-2022、/首页?veaction=edit
 // MediaWiki 没有对应配置项，只能在生成端改写字符串。
-// 只处理已回退成 "$wgScript?title=..." 的地址，且必须带 diff/oldid/rcid/useskin 之一，
+// 只处理已回退成 "$wgScript?title=..." 的地址，且必须带 diff/oldid/rcid/useskin/veaction 之一，
 // 其余一律原样放行，避免碰到登录、搜索等依赖脚本路径的链接。
 // useskin 由参数设置的「预览」链接产生（Title::newMainPage()->getLocalURL([...])），
 // 它不在 action= / variant= 白名单里，所以 core 会退回脚本路径。
+// veaction 由 VisualEditor 进入编辑时 EditPage 的重定向产生（getLocalURL([ 'veaction' => 'edit' ])），
+// 同理不在白名单；nginx 侧长链 301 已兜底，生成端补齐可省一次跳转。
 $wgHooks['GetLocalURL'][] = static function ( $title, &$url, $query ) {
 	global $wgArticlePath, $wgScript;
 
 	if ( $query === '' || !str_starts_with( $url, $wgScript . '?title=' ) ) {
 		return true;
 	}
-	if ( !preg_match( '/(^|&)(diff|oldid|rcid|useskin)=/', $query ) ) {
+	if ( !preg_match( '/(^|&)(diff|oldid|rcid|useskin|veaction)=/', $query ) ) {
 		return true;
 	}
 
